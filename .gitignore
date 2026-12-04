@@ -1,0 +1,28 @@
+# --- Secretos y configuración local (NUNCA subir) ---
+config.json
+.env
+*.env
+*.key
+credentials*.json
+
+# --- Datos de ejecución local ---
+# El archivo de estado lo genera processor.py en cada máquina.
+data/*
+!data/.gitkeep
+
+# --- Exportaciones o copias del volumen de n8n (no van en la entrega) ---
+n8n_data/
+*.n8n-backup*
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# --- Editor y sistema operativo ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
