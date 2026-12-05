@@ -13,13 +13,37 @@ Recorrido previsto:
     5. Guardar el resultado (resolved / needs_review / error) en el estado.
 """
 
-from http_client import WebhookError, call_n8n  # noqa: F401  (se usará al implementar)
+"""from http_client import WebhookError, call_n8n  # noqa: F401  (se usará al implementar)"""
 
+#!/usr/bin/env python3
 
+import json
+
+# Funcion desarrollada
 def load_config(path="config.json"):
-    """Lee la configuración local (webhook_url, inbox_dir, state_file)."""
-    # TODO
-    raise NotImplementedError
+    try:
+        with open(path, "r", encoding="UTF-8") as file:
+            config = json.load(file)
+
+    except FileNotFoundError:
+        print("Error: no se encontró el archivo de configuración.")
+        raise
+
+    except json.JSONDecodeError:
+        print("Error: el contenido del archivo no es un JSON válido.")
+        raise
+
+    if not isinstance(config, dict):
+        raise ValueError("Error: la configuración debe ser un diccionario JSON.")
+
+    required_keys = ["webhook_url", "inbox_dir", "state_file"]
+
+    for key in required_keys:
+        if key not in config or not isinstance(config[key], str) or not config[key].strip():
+            raise ValueError("Configuración incompleta o inválida: {}".format(key))
+
+    return config
+    
 
 
 def load_state(state_file):
