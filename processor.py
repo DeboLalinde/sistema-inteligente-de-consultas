@@ -21,6 +21,7 @@ import json
 
 # Funcion desarrollada
 def load_config(path="config.json"):
+    """Lee la configuración local (webhook_url, inbox_dir, state_file)."""
     try:
         with open(path, "r", encoding="UTF-8") as file:
             config = json.load(file)
@@ -45,21 +46,33 @@ def load_config(path="config.json"):
     return config
     
 
-
+#Funcion desarrollada
 def load_state(state_file):
-    """Devuelve el diccionario de resultados indexado por id.
+    """Devuelve el diccionario de resultados indexado por id."""
+    try:
+        with open(state_file, "r", encoding="UTF-8") as file:
+            state = json.load(file)
 
-    Si el archivo no existe, devuelve {}. Si está corrupto, muestra un error
-    visible y detiene el programa sin sobrescribir el archivo.
-    """
-    # TODO
-    raise NotImplementedError
+        if not isinstance(state, dict):
+            raise ValueError("Error: el estado debe ser un diccionario JSON.")
+
+        return state
+
+    except FileNotFoundError:
+        print("No existe el archivo de estado. Se inicia uno nuevo.")
+        return {}
+
+    except json.JSONDecodeError:
+        print("Error: el archivo de estado está corrupto.")
+        raise
 
 
+#Funcion desarrollada
 def save_state(state, state_file):
     """Guarda el diccionario de resultados como JSON en UTF-8."""
-    # TODO
-    raise NotImplementedError
+    with open(state_file, "w", encoding="UTF-8") as file:
+        json.dump(state, file, ensure_ascii=False, indent=4)
+    
 
 
 def list_pending(inbox_dir, state):
