@@ -238,3 +238,19 @@ Tabla resumen de las herramientas de IA usadas en el proyecto. El detalle de cad
 •⁠  ⁠Uso de IA o ayuda externa y cómo se verificó: se utilizó ChatGPT como apoyo para analizar las consultas propuestas, contrastar sus resultados esperados con la especificación técnica e identificar posibles casos adicionales. Se revisó la correspondencia de las sugerencias con los requisitos del proyecto.
 •⁠  ⁠Material generado que se corrigió o descartó y motivo: no se modificaron las consultas existentes ni los archivos del bloque C. La incorporación de una cuarta consulta quedó como propuesta para discutir con Deborah y el equipo.
 •⁠  ⁠Próximos pasos y responsables: confirmar con Deborah la incorporación del caso fuera de alcance, completar el contraste con la base de conocimiento y coordinar las pruebas de la línea de base antes de implementar la mejora del workflow.
+
+6 de diciembre de 2026 · Publicación y validación del workflow inicial (Romina)
+
+•⁠  ⁠Fecha y participantes: 06/12/2026. Romina.
+•⁠  ⁠Propósito de la sesión: publicar la primera versión funcional del workflow y comprobar su funcionamiento mediante la URL de producción.
+•⁠  ⁠Cambios realizados y evidencia asociada:
+    * Revisión de criterios_evaluacion.md y knowledge/knowledge_base.md.
+    * Asignación del nombre Centro Horizonte - Gestión de consultas al workflow.
+    * Publicación de la versión v1 - Linea de base.
+    * Comprobación de la URL de producción http://127.0.0.1:5678/webhook/consultas mediante una solicitud POST con curl.
+    * Prueba prueba_003: consulta sobre el costo de Programación Inicial. Se obtuvo HTTP 200, categoría cursos, estado resolved, respuesta correcta, motivo null y fuente cursos.
+•⁠  ⁠Decisiones y motivos: conservar el prompt inicial y nombrar la versión como línea de base para facilitar la posterior comparación con la versión mejorada.
+•⁠  ⁠Dificultades y cómo se investigaron: no se detectaron nuevos errores técnicos durante la publicación y la prueba de producción.
+•⁠  ⁠Uso de IA o ayuda externa y cómo se verificó: se utilizó ChatGPT como apoyo para publicar el workflow e interpretar los resultados. Se comprobó el funcionamiento mediante una solicitud real desde VS Code y se contrastó la respuesta con la base de conocimiento y el contrato JSON.
+•⁠  ⁠Material generado que se corrigió o descartó y motivo: ninguno durante esta etapa. Se mantuvo el prompt inicial sin modificaciones.
+•⁠  ⁠Próximos pasos y responsables: exportar workflow.json, comprobar que no contenga claves, compartirlo con el equipo, realizar las pruebas completas de la línea de base y definir la mejora junto con las compañeras.
