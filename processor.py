@@ -1,8 +1,5 @@
 """Procesador de consultas del Centro Horizonte.
 
-ESQUELETO: todavía no está implementado. Cada función describe lo que
-tiene que hacer según especificacion_tecnica.md. Solo biblioteca estándar.
-
 Recorrido previsto:
     1. Leer config.json (copia local de config.example.json).
     2. Cargar el estado (data/state.json). Si está corrupto, error visible
@@ -217,9 +214,61 @@ def process_query(query_id, question, webhook_url):
             "reason": str(error)
         }
 
-
+#Funcion desarrollada
 def main():
-    print("processor.py todavía es un esqueleto: falta implementarlo.")
+    """Coordina el procesamiento de las consultas."""
+
+    try:
+        # 1. Cargar configuración.
+        config = load_config()
+
+        # 2. Cargar el estado anterior.
+        state = load_state(config["state_file"])
+
+    except (FileNotFoundError, ValueError, json.JSONDecodeError) as error:
+        print("Error al iniciar el procesador: {}".format(error))
+        return
+
+    # 3. Buscar consultas pendientes.
+    pending = list_pending(config["inbox_dir"], state)
+
+    if not pending:
+        print("No hay consultas pendientes.")
+        return
+
+    # 4. Procesar cada consulta.
+    for query_id in pending:
+        query_file = Path(config["inbox_dir"]) / "{}.txt".format(query_id)
+
+        try:
+            with open(query_file, "r", encoding="UTF-8") as file:
+                question = file.read()
+
+            result = process_query(
+                query_id,
+                question,
+                config["webhook_url"]
+            )
+
+        except OSError as error:
+            result = {
+                "id": query_id,
+                "status": "error",
+                "reason": "No se pudo leer el archivo: {}".format(error)
+            }
+
+        # 5. Actualizar el estado y guardar el resultado.
+        state[query_id] = result
+
+        try:
+            save_state(state, config["state_file"])
+        except OSError as error:
+            print("Error al guardar el estado: {}".format(error))
+            return
+
+        print("Consulta {}: {}".format(query_id, result["status"]))
+
+
 
 
 if __name__ == "__main__":
