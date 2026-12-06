@@ -13,9 +13,10 @@ Recorrido previsto:
     5. Guardar el resultado (resolved / needs_review / error) en el estado.
 """
 
-"""from http_client import WebhookError, call_n8n  # noqa: F401  (se usará al implementar)"""
 
 #!/usr/bin/env python3
+
+from http_client import WebhookError, call_n8n
 
 import json
 
