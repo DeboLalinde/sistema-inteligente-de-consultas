@@ -252,7 +252,7 @@ Implementación de main() para coordinar la carga de configuración, recuperaci�
 
 Preparación y envío de los cambios a GitHub mediante un Pull Request desde la rama florencia hacia main.
 
-Revisión del Pull Request de Romina, correspondiente a su trabajo en el rol B (anteriormente rol A). Se verificaron los cambios y se consideró que estaban correctos. Se respondió el Pull Request y quedó pendiente que Romina realice la integración de sus cambios.
+Revisión del Pull Request de Romin. Se verificaron los cambios y se consideró que estaban correctos. Se respondió el Pull Request y quedó pendiente que Romina realice la integración de sus cambios.
 
 Revisión de mi Pull Request por parte de Deborah, quien realizó observaciones y solicitó algunas modificaciones, además de incorporar la bitácora al repositorio.
 
@@ -270,4 +270,19 @@ Florencia: realizar las correcciones solicitadas por Deborah, completar y subir 
 
 Romina: integrar los cambios de su rama luego de la revisión.
 
-Deborah: continuar con la revisión del Pull Request de Florencia una vez actualizados los cambios.
+Deborah: continuar con la revisión del Pull Request de Florencia una vez actualizados los cambios
+
+## Lunes 7 de diciembre de 2026
+
+- **Fecha y participantes:** Lunes 7/12/2026. Florencia Carrión.
+- **Propósito de la sesión:** Realizar las correcciones solicitadas durante la revisión del Pull Request de `processor.py` y actualizar la bitácora con el registro del trabajo realizado.
+- **Cambios realizados y evidencia asociada:**
+  - Se agregó la importación de `Path` al inicio de `processor.py`, necesaria para trabajar con las rutas de los archivos.
+  - Se modificó `list_pending()` para utilizar `sorted(inbox.glob("consulta_*.txt"))`, asegurando que las consultas se procesen en un orden predecible y que se seleccionen los archivos correspondientes.
+  - Se modificó la lectura del contenido de cada consulta utilizando `question = file.read().strip()`, para eliminar espacios en blanco y saltos de línea al inicio o al final del texto antes de enviarlo al Webhook.
+  - Se actualizó el archivo `bitacora.md` incorporando las actividades realizadas durante las distintas jornadas y las revisiones cruzadas del equipo.
+- **Decisiones y motivos:** Se decidió ordenar alfabéticamente los archivos de entrada para mantener un procesamiento consistente. También se incorporó `.strip()` para evitar enviar saltos de línea innecesarios al Webhook.
+- **Dificultades y cómo se investigaron:** Las observaciones de la revisión permitieron detectar detalles que faltaban en la implementación, como la importación de `Path` y la normalización del texto leído desde los archivos. Se revisó el código y se realizaron los ajustes correspondientes.
+- **Uso de IA o ayuda externa y cómo se verificó:** Se utilizó ChatGPT como apoyo para comprender las observaciones recibidas, realizar las correcciones y redactar la documentación. Los cambios se contrastaron con los comentarios del Pull Request y los requisitos del proyecto.
+- **Material generado que se corrigió o descartó y motivo:** Se corrigió el código de `processor.py` a partir de las observaciones de la revisión. También se actualizó la bitácora para mantener documentado el proceso de desarrollo.
+- **Próximos pasos y responsables:** Florencia actualizará el Pull Request con las correcciones realizadas y dejará los cambios disponibles para una nueva revisión de Deborah. Queda completar el documento diseno.md y escribir los comandos de ejecucion en el README por parte de Florencia.
