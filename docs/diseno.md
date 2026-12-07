@@ -122,7 +122,7 @@ Criterios que se le dan al modelo en el prompt:
 - `horarios`: días y horas de cursada (por ejemplo, "martes y jueves de 19:00 a 21:00"). Se respalda con la fuente `calendario`, porque no hay una fuente llamada `horarios`.
 - `calendario`: fechas de inicio y períodos de inscripción.
 - `fuera_de_alcance`: temas que la institución no atiende (servicios bancarios, asesoramiento migratorio) o que no tienen relación con la base.
-- **Consultas con varios temas** (propuesta): si la consulta se deriva, la categoría es la del tema que provoca la derivación; si se resuelve, la del tema de la primera pregunta. **[A decidir]** confirmarlo después de ver la línea de base.
+- **Consultas con varios temas:** la categoría principal es la del tema de la primera pregunta, tanto si se resuelve como si se deriva. Así, `consulta_007`, `consulta_009` y `consulta_010` son `inscripciones` y `consulta_008` es `cursos`. Criterio aprobado en equipo el 6/12; se revisa con la línea de base.
 
 **Alternativa considerada.** Clasificar en Python con palabras clave antes de enviar. Se descarta porque duplica la decisión, falla con sinónimos y la consigna asigna la clasificación al workflow.
 
@@ -250,3 +250,4 @@ El trabajo se divide en tres bloques de carga pareja (unas 28 horas cada uno). E
 | 02/12/2026 | v1 borrador | Se agrega la sección Uso responsable de IA según los criterios del curso | [A completar] |
 | 04/12/2026 | v1 borrador | Se cargan los responsables de cada bloque, repartidos en equipo el 3/12 | Deborah, con ayuda de IA |
 | 05/12/2026 | v1 borrador | Se agregan a la decisión 3 los casos propios `consulta_013`, `consulta_014` y `consulta_015` y el caso de tema reservado a una persona | Deborah, con ayuda de IA |
+| 06/12/2026 | v1 borrador | Se cierra en la decisión 2 la categoría de las consultas con varios temas (la de la primera pregunta), aprobada en equipo con los esperados de pruebas | Deborah, con ayuda de IA |
