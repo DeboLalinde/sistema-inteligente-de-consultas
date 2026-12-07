@@ -1,7 +1,6 @@
 # Diseño de la solución
 
-Proyecto integrador · Sistema inteligente de gestión de consultas (Centro Horizonte)
-Versión 1 (borrador para revisar en equipo) · 1 de diciembre de 2026
+Proyecto integrador · Sistema inteligente de gestión de consultas (Centro Horizonte).
 
 ## Problema y alcance
 
@@ -142,6 +141,7 @@ Criterios que se le dan al modelo en el prompt:
 | Se puede responder con la documentación | `resolved`, `answer` con los hechos, `reason: null`, al menos una fuente | `consulta_001` (no requiere saber programar → `cursos`), `consulta_004` (es gratuito → `cursos`), `consulta_006` (correo de atención → `institucion`) |
 | Ambigua o sin información suficiente | `needs_review`, `answer: null`, `reason` explica qué falta, fuentes que justifican la derivación | `consulta_012` ("¿Cuánto dura el curso?": no dice cuál, hay tres con duraciones distintas), `consulta_011` (presenciales en enero de 2027: no hay fechas anunciadas, no se puede afirmar que no habrá). Casos propios: `consulta_013` (becas para extranjeros residentes) y `consulta_015` (cupos reservados por inclusión): la base no menciona el tema y no lo niega, así que no se puede responder "no hay" |
 | La documentación reserva el tema a una persona | `needs_review`, `answer: null`, `reason` indica que la gestión es manual, fuente que lo dice | Caso propio `consulta_014` (convenios con empresas: "se resuelven manualmente" según `institucion`) |
+| Tema fuera de alcance | `needs_review`, `answer: null`, categoría `fuera_de_alcance`, `reason` explica que el tema no corresponde al Centro Horizonte | Caso propio `consulta_016` («Soy extranjero, ¿cómo puedo validar mi título?»: la validación de títulos no es un trámite del Centro y la base no lo menciona; además aclara que la constancia no equivale a un título universitario) |
 | Varias preguntas, solo algunas con respuesta | Se deriva la consulta completa (`needs_review`) y `reason` explica qué parte no se puede responder | `consulta_009` (con 17 años sí puede inscribirse, pero los presenciales de enero no tienen información), `consulta_010` (cómo inscribirse sí, pago en cuotas no tiene información publicada) |
 | Varias preguntas, todas con respuesta | `resolved`, responde todas las partes y cita todas las fuentes usadas | `consulta_007` (`inscripciones` + `calendario`), `consulta_008` (`cursos` + `certificaciones`) |
 | Fallo técnico | No lo decide el modelo: Python registra `error` con el id, un motivo comprensible y conserva los demás resultados | Webhook caído, n8n devuelve HTTP 500, JSON inválido, respuesta que incumple el contrato |
@@ -250,4 +250,5 @@ El trabajo se divide en tres bloques de carga pareja (unas 28 horas cada uno). E
 | 02/12/2026 | v1 borrador | Se agrega la sección Uso responsable de IA según los criterios del curso | [A completar] |
 | 04/12/2026 | v1 borrador | Se cargan los responsables de cada bloque, repartidos en equipo el 3/12 | Deborah, con ayuda de IA |
 | 05/12/2026 | v1 borrador | Se agregan a la decisión 3 los casos propios `consulta_013`, `consulta_014` y `consulta_015` y el caso de tema reservado a una persona | Deborah, con ayuda de IA |
+| 06/12/2026 | v1 borrador | Se agrega a la decisión 3 el caso propio `consulta_016` como ejemplo de tema fuera de alcance, aprobado en equipo | Deborah, con ayuda de IA |
 | 06/12/2026 | v1 borrador | Se cierra en la decisión 2 la categoría de las consultas con varios temas (la de la primera pregunta), aprobada en equipo con los esperados de pruebas | Deborah, con ayuda de IA |
