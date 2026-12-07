@@ -63,7 +63,7 @@ def list_pending(inbox_dir, state):
     pending = []
 
     inbox = Path(inbox_dir)
-    files = list(inbox.glob("consulta_*.txt"))
+    files = sorted(inbox.glob("consulta_*.txt"))
 
     for file_path in files:
         query_id = file_path.stem
