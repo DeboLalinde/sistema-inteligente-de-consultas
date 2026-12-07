@@ -1,9 +1,6 @@
 # Diseño de la solución
 
-Proyecto integrador · Sistema inteligente de gestión de consultas (Centro Horizonte)
-Versión 1 (borrador para revisar en equipo) · 1 de diciembre de 2026
-
-> Este documento es un borrador. Las partes marcadas con **[A completar]** o **[A decidir]** las resuelve el equipo. Cuando una decisión cambie durante el desarrollo, se actualiza aquí y se registra el motivo en `docs/bitacora.md`.
+Proyecto integrador · Sistema inteligente de gestión de consultas (Centro Horizonte).
 
 ## Problema y alcance
 
@@ -78,8 +75,6 @@ Versión en texto del mismo recorrido:
 
 ## Decisiones
 
-Cada decisión indica la alternativa considerada y por qué se eligió. Las que dicen **[A decidir]** se cierran en equipo y se registran en la bitácora con fecha.
-
 ### 1. Estado
 
 **Decisión.** El estado es un diccionario indexado por identificador, guardado en `data/state.json`:
@@ -126,7 +121,7 @@ Criterios que se le dan al modelo en el prompt:
 - `horarios`: días y horas de cursada (por ejemplo, "martes y jueves de 19:00 a 21:00"). Se respalda con la fuente `calendario`, porque no hay una fuente llamada `horarios`.
 - `calendario`: fechas de inicio y períodos de inscripción.
 - `fuera_de_alcance`: temas que la institución no atiende (servicios bancarios, asesoramiento migratorio) o que no tienen relación con la base.
-- **Consultas con varios temas** (propuesta): si la consulta se deriva, la categoría es la del tema que provoca la derivación; si se resuelve, la del tema de la primera pregunta. **[A decidir]** confirmarlo después de ver la línea de base.
+- **Consultas con varios temas:** la categoría principal es la del tema de la primera pregunta, tanto si se resuelve como si se deriva. Así, `consulta_007`, `consulta_009` y `consulta_010` son `inscripciones` y `consulta_008` es `cursos`. Criterio aprobado en equipo el 6/12; se revisa con la línea de base.
 
 **Alternativa considerada.** Clasificar en Python con palabras clave antes de enviar. Se descarta porque duplica la decisión, falla con sinónimos y la consigna asigna la clasificación al workflow.
 
@@ -144,7 +139,9 @@ Criterios que se le dan al modelo en el prompt:
 | Caso | Tratamiento | Ejemplos del inbox |
 |---|---|---|
 | Se puede responder con la documentación | `resolved`, `answer` con los hechos, `reason: null`, al menos una fuente | `consulta_001` (no requiere saber programar → `cursos`), `consulta_004` (es gratuito → `cursos`), `consulta_006` (correo de atención → `institucion`) |
-| Ambigua o sin información suficiente | `needs_review`, `answer: null`, `reason` explica qué falta, fuentes que justifican la derivación | `consulta_012` ("¿Cuánto dura el curso?": no dice cuál, hay tres con duraciones distintas), `consulta_011` (presenciales en enero de 2027: no hay fechas anunciadas, no se puede afirmar que no habrá) |
+| Ambigua o sin información suficiente | `needs_review`, `answer: null`, `reason` explica qué falta, fuentes que justifican la derivación | `consulta_012` ("¿Cuánto dura el curso?": no dice cuál, hay tres con duraciones distintas), `consulta_011` (presenciales en enero de 2027: no hay fechas anunciadas, no se puede afirmar que no habrá). Casos propios: `consulta_013` (becas para extranjeros residentes) y `consulta_015` (cupos reservados por inclusión): la base no menciona el tema y no lo niega, así que no se puede responder "no hay" |
+| La documentación reserva el tema a una persona | `needs_review`, `answer: null`, `reason` indica que la gestión es manual, fuente que lo dice | Caso propio `consulta_014` (convenios con empresas: "se resuelven manualmente" según `institucion`) |
+| Tema fuera de alcance | `needs_review`, `answer: null`, categoría `fuera_de_alcance`, `reason` explica que el tema no corresponde al Centro Horizonte | Caso propio `consulta_016` («Soy extranjero, ¿cómo puedo validar mi título?»: la validación de títulos no es un trámite del Centro y la base no lo menciona; además aclara que la constancia no equivale a un título universitario) |
 | Varias preguntas, solo algunas con respuesta | Se deriva la consulta completa (`needs_review`) y `reason` explica qué parte no se puede responder | `consulta_009` (con 17 años sí puede inscribirse, pero los presenciales de enero no tienen información), `consulta_010` (cómo inscribirse sí, pago en cuotas no tiene información publicada) |
 | Varias preguntas, todas con respuesta | `resolved`, responde todas las partes y cita todas las fuentes usadas | `consulta_007` (`inscripciones` + `calendario`), `consulta_008` (`cursos` + `certificaciones`) |
 | Fallo técnico | No lo decide el modelo: Python registra `error` con el id, un motivo comprensible y conserva los demás resultados | Webhook caído, n8n devuelve HTTP 500, JSON inválido, respuesta que incumple el contrato |
@@ -195,85 +192,55 @@ Criterios que se le dan al modelo en el prompt:
 
 ### 7. Decisiones del workflow y del prompt
 
-**[A completar por el bloque del workflow]** cuando el workflow esté armado (Tarea 3). Incluir:
-
-- Nodos usados y en qué orden (Webhook → lectura del archivo → extracción de texto → Gemini → interpretación del JSON → Respond to Webhook).
-- Estructura del prompt: rol, política de estados, criterios de categoría, documento completo, consulta, formato de salida.
-- Qué se probó con una sola consulta antes de conectar todo el inbox.
-- Por qué se usa la URL de producción y no la de prueba.
+**[A completar]**
 
 ### 8. Mejora evaluada
 
-**[A completar]** en la Tarea 5: qué problema de la línea de base motivó el cambio, qué se modificó (código, workflow o prompt), resultado antes/después con las 12 consultas y si se conservó o se descartó. El detalle va en `docs/pruebas.md`; aquí se resume la decisión.
+**[A completar]**
 
 ## Uso responsable de IA
 
-Esta sección sigue los criterios de IA Responsable del curso: aplicar equidad, justicia y transparencia a aspectos concretos de esta solución, con evidencia del desarrollo y de las pruebas. Las respuestas generales sin relación con el proyecto no suman. Cuando haga falta, se remite a `docs/pruebas.md` o a `docs/bitacora.md` sin copiar su contenido.
-
-El análisis en desarrollo está en `docs/ia_responsable.md` (borrador del 2/12); cuando se cierre, se resume en esta sección.
-
-Cada bloque redacta el aspecto más cercano a su trabajo. El aspecto Datos y el análisis final se cierran entre las tres en la Tarea 5 (12 de diciembre), cuando ya hay resultados de pruebas.
+El análisis en desarrollo está en `docs/ia_responsable.md`.
 
 ### Datos
 
-**[A completar entre las tres]**
-
-- La documentación (`knowledge_base.md`) se usa como **contexto** para Gemini: no se entrena el modelo.
-- Qué documentación y qué consultas usa el sistema (12 consultas sintéticas del inbox y casos propios).
-- Qué información falta o es ambigua en la base (ejemplos concretos, con la sección).
-- Qué sesgos, vacíos o limitaciones podrían afectar las respuestas.
-- Cómo reconoce el sistema que no tiene información suficiente (`needs_review` con `reason`; ver decisión 3).
+**[A completar]**
 
 ### Herramientas y procesos
 
-**[A completar por el bloque del workflow]**
-
-- Tecnologías, modelo (`gemini-3.5-flash-lite`) y fuentes usadas.
-- Decisiones relevantes del desarrollo y por qué (remitir a las decisiones 1 a 8).
-- Cómo se verificaron las respuestas del sistema y el material generado con IA durante el desarrollo.
-- Qué evidencias explican los cambios (versiones del prompt, entradas de la bitácora).
+**[A completar]**
 
 ### Seguridad y privacidad
 
-**[A completar por el bloque del procesador]**
-
-- Qué se envía a Gemini (la consulta y la base completa) y qué se guarda localmente (`data/state.json`).
-- Cómo se protegen las claves: la clave vive solo en la credencial de n8n; no va en código, prompt, configuración, capturas ni en `workflow.json`.
-- Cómo se verifica que archivos, capturas y entrega no expongan información sensible (revisión antes de entregar).
-- Qué riesgos adicionales aparecerían con datos reales (datos personales de estudiantes enviados a un servicio externo, conservación del estado, consentimiento).
+**[A completar]**
 
 ### Funcionalidades y limitaciones
 
-**[A completar por el bloque de pruebas]**
-
-- Qué puede hacer el sistema y qué queda fuera de su alcance (ver Límites).
-- Cómo comunica que una consulta necesita revisión humana.
-- Qué pasa ante consultas ambiguas, incompletas o escritas de formas diferentes (con casos de `docs/pruebas.md`).
-- Cómo se le comunicarían las limitaciones a una persona que usara la herramienta.
+**[A completar]**
 
 ### Análisis de riesgos y propuestas de mejora
 
-**[A completar entre las tres en la Tarea 5]** Cada fila tiene que apoyarse en una prueba, una decisión o la documentación técnica, y distinguir lo implementado de lo pendiente.
+**[A completar]**
 
 | Riesgo o limitación concreta | Consecuencia y a quién afecta | Evidencia | Medida | Estado |
 |---|---|---|---|---|
-| [Ejemplo: Gemini responde con un dato que no está en la base] | [Una persona recibe información falsa sobre inscripciones] | [Caso N de `pruebas.md`] | [Regla en el prompt y validación de fuentes en Python] | Implementada / Pendiente |
+| [A completar] | [A completar] | [A completar] | [A completar] | [A completar] |
 
 ## Organización del trabajo
 
-El trabajo se divide en tres bloques de carga pareja (unas 28 horas cada uno). Qué integrante toma cada bloque se define en equipo y se registra en `docs/bitacora.md`.
+El trabajo se divide en tres bloques de carga pareja (unas 28 horas cada uno). El reparto se acordó en equipo el 3 de diciembre y está registrado en `docs/bitacora.md`.
 
 | Bloque | Actividades | Artefactos | Responsable | Revisa |
 |---|---|---|---|---|
-| A · Procesador Python | Lectura de configuración e inbox, diccionario de estados, validación del contrato, errores y reintentos | `processor.py`, `config.example.json`, secciones 1, 4 (Python), 5 y 6 de este documento | [A completar] | Bloque C |
-| B · Workflow n8n y Gemini | Webhook, lectura de la base, prompt, interpretación del JSON, publicación y exportación | `workflow.json`, secciones 2, 3, 4 (n8n) y 7 de este documento | [A completar] | Bloque A |
-| C · Pruebas y documentación | Esperados previos, casos propios, comprobaciones técnicas, comparación antes/después, README y presentación | `docs/pruebas.md`, `presentacion/README.md`, sección 8 de este documento | [A completar] | Bloque B |
+| A · Procesador Python | Lectura de configuración e inbox, diccionario de estados, validación del contrato, errores y reintentos | `processor.py`, `config.example.json`, secciones 1, 4 (Python), 5 y 6 de este documento | Florencia | Bloque C (Deborah) |
+| B · Workflow n8n y Gemini | Webhook, lectura de la base, prompt, interpretación del JSON, publicación y exportación | `workflow.json`, secciones 2, 3, 4 (n8n) y 7 de este documento | Romina | Bloque A (Florencia) |
+| C · Pruebas y documentación | Esperados previos, casos propios, comprobaciones técnicas, comparación antes/después, README y presentación | `docs/pruebas.md`, `presentacion/README.md`, sección 8 de este documento | Deborah | Bloque B (Romina) |
 
 **En conjunto:** problema, alcance, recorrido y responsabilidades (primeras dos secciones de este documento); elección de la mejora; ensayo de la defensa. Cada integrante debe poder explicar cualquier parte del diseño.
 
-**Revisión:** cada bloque revisa el trabajo de otro antes de integrarlo (pull request o revisión acordada). Las decisiones marcadas **[A decidir]** se cierran en una reunión y se anotan en la bitácora con fecha y motivo.
+**Revisión:** cada bloque revisa el trabajo de otro antes de integrarlo (pull request o revisión acordada).
 
-**Uso de IA en este documento:** este borrador se redactó con ayuda de IA a partir de la consigna, la especificación técnica, la base de conocimiento y el plan del equipo. El equipo debe verificarlo contra esas fuentes, corregir lo que no comparta y registrar en la bitácora qué se conservó, qué se cambió y por qué.
+**Uso de IA en este documento:** este borrador se redactó con ayuda de IA a partir de la consigna, la especificación técnica, la base de conocimiento y el plan del equipo. Lo que el equipo conservó, cambió o descartó se registra en la bitácora.
 
 ## Historial de cambios
 
@@ -281,3 +248,7 @@ El trabajo se divide en tres bloques de carga pareja (unas 28 horas cada uno). Q
 |---|---|---|---|
 | 01/12/2026 | v1 borrador | Primera versión a partir de la plantilla | [A completar] |
 | 02/12/2026 | v1 borrador | Se agrega la sección Uso responsable de IA según los criterios del curso | [A completar] |
+| 04/12/2026 | v1 borrador | Se cargan los responsables de cada bloque, repartidos en equipo el 3/12 | Deborah, con ayuda de IA |
+| 05/12/2026 | v1 borrador | Se agregan a la decisión 3 los casos propios `consulta_013`, `consulta_014` y `consulta_015` y el caso de tema reservado a una persona | Deborah, con ayuda de IA |
+| 06/12/2026 | v1 borrador | Se agrega a la decisión 3 el caso propio `consulta_016` como ejemplo de tema fuera de alcance, aprobado en equipo | Deborah, con ayuda de IA |
+| 06/12/2026 | v1 borrador | Se cierra en la decisión 2 la categoría de las consultas con varios temas (la de la primera pregunta), aprobada en equipo con los esperados de pruebas | Deborah, con ayuda de IA |
