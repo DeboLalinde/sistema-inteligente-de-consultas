@@ -122,6 +122,32 @@ Tabla resumen de las herramientas de IA usadas en el proyecto. El detalle de cad
 - **Material generado que se corrigió o descartó y motivo:** ninguno. La infografía preliminar de Gemini Notebook se usó solo como referencia básica del reparto (tres roles con sus colores), no por su contenido. El contenido de cada rol es el reparto técnico armado con Claude y revisado con ChatGPT, que se adoptó sin cambios. Evidencia: `Infografias/Organizacion de roles - preliminar.pdf` y `Presentacion/Roles del equipo.pptx`.
 - **Próximos pasos y responsables:** cada integrante comienza su bloque. Revisión cruzada: Florencia revisa a Romina, Romina revisa a Deborah y Deborah revisa a Florencia. Sumar a Florencia y Romina como colaboradoras del repositorio de GitHub (Deborah), que quedó publicado el 4/12. Preparar el entorno (Tarea 1, las tres). Esperados previos de las 12 consultas para el 5/12 (Deborah, bloque C).
 
+###Viernes 4 de diciembre de 2026
+
+-**Fecha y participantes:** Viernes 4/12/2026. Florencia Carrión.
+
+-**Propósito de la sesin**: Iniciar el desarrollo del módulo processor.py, encargado de gestionar el procesamiento de las consultas y la comunicación con el Webhook de n8n.
+
+-**Cambios realizados y evidencia asociada:**
+
+Creación de la rama de trabajo florencia.
+
+Creación del archivo processor.py con la estructura inicial de funciones.
+
+Revisión de la especificación técnica para identificar las responsabilidades del módulo.
+
+Primeros avances en la implementación de las funciones.
+
+-**Decisiones y motivos:** Se decidió trabajar en una rama independiente para desarrollar y probar los cambios antes de integrarlos a la rama principal mediante un Pull Request.
+
+Dificultades y cómo se investigaron: Fue necesario interpretar la estructura del proyecto y organizar las tareas de acuerdo con los requisitos de la especificación técnica. Se revisaron los archivos proporcionados como punto de partida.
+
+Uso de IA o ayuda externa y cómo se verificó: Se utilizó ChatGPT como apoyo para comprender los requisitos, organizar el desarrollo y resolver dudas sobre Python. Las sugerencias se analizaron y se probaron en el entorno de trabajo.
+
+Material generado que se corrigió o descartó y motivo: Se trabajó sobre el esqueleto inicial de processor.py, ajustando su estructura según las responsabilidades identificadas.
+
+Próximos pasos y responsables: Continuar con la implementación y prueba de las funciones del módulo.
+
 ### 4 de diciembre de 2026 · Creación del repositorio en GitHub
 
 - **Fecha y participantes:** 04/12/2026. Deborah (creación) y Florencia (control).
@@ -132,6 +158,8 @@ Tabla resumen de las herramientas de IA usadas en el proyecto. El detalle de cad
 - **Uso de IA o ayuda externa y cómo se verificó:** se siguieron los pasos que dio Claude para publicar el repositorio desde VS Code. Florencia verificó el resultado en GitHub.
 - **Material generado que se corrigió o descartó y motivo:** ninguno.
 - **Próximos pasos y responsables:** recordarle a Romina que acepte la invitación al repositorio (Deborah). Preparar el entorno (Tarea 1, las tres). Esperados previos de las 12 consultas (Deborah, bloque C).
+
+
 
 ### 5 de diciembre de 2026 · Inicio del bloque C (Deborah)
 
@@ -146,6 +174,34 @@ Tabla resumen de las herramientas de IA usadas en el proyecto. El detalle de cad
   - consulta_012 («¿Cuánto dura el curso?»): ¿se deriva por ambigua o se responde con las duraciones de los tres cursos? La política de la especificación indica derivar las consultas ambiguas.
   - consulta_007, 008, 009 y 010 tienen dos temas: ¿qué categoría principal lleva cada una y por qué? La especificación pide justificar la elección. La propuesta de la decisión 2 de `docs/diseno.md` (si se deriva, la categoría del tema que provoca la derivación) daría `calendario` en la 009, y `docs/pruebas.md` hoy dice `inscripciones`.
   - Casos propios consulta_013 (becas para residentes extranjeros), consulta_014 (convenios con empresas) y consulta_015 (cupos por inclusión): ¿se aprueban con los resultados esperados de `docs/pruebas.md`? En la 013, ¿se confirma la categoría `inscripciones`?
+
+
+###Sábado 5 de diciembre de 2026
+
+Fecha y participantes: Sábado 5/12/2026. Florencia Carrión.
+
+Propósito de la sesión: Avanzar en la implementación de las funciones de configuración y persistencia del estado.
+
+Cambios realizados y evidencia asociada:
+
+Desarrollo de load_config() para cargar y validar el archivo de configuración.
+
+Desarrollo de load_state() para recuperar los resultados guardados previamente.
+
+Desarrollo de save_state() para guardar el estado actualizado en formato JSON.
+
+Realización de pruebas para comprobar la carga de configuraciones, el manejo de archivos inexistentes y corruptos, y la escritura y actualización del archivo de estado.
+
+Decisiones y motivos: Se decidió utilizar el modo de escritura "w" para guardar el diccionario completo del estado, ya que el programa actualiza los resultados existentes y necesita conservarlos. También se estableció que un archivo de estado corrupto debe generar un error visible y no sobrescribirse automáticamente.
+
+Dificultades y cómo se investigaron: Surgieron dudas sobre los modos de apertura de archivos ("w" y "a"), el manejo de excepciones y la lectura de archivos JSON. Se revisó el funcionamiento de estas herramientas y se realizaron pruebas individuales.
+
+Uso de IA o ayuda externa y cómo se verificó: Se utilizó ChatGPT como apoyo didáctico para comprender las funciones y las decisiones de implementación. Las propuestas se verificaron mediante pruebas ejecutadas en Python.
+
+Material generado que se corrigió o descartó y motivo: Se utilizaron archivos JSON temporales para probar la lectura y escritura del estado. Se eliminaron al finalizar las pruebas para no incorporarlos al repositorio.
+
+Próximos pasos y responsables: Florencia continuará con la identificación de consultas pendientes y la validación de las respuestas recibidas desde n8n.
+
   ### 6 de diciembre de 2026 · Preparación del entorno (Tarea 1) y aprobación de los casos propios
 
 - **Fecha y participantes:** 06/12/2026. Deborah, Florencia y Romina.
@@ -176,3 +232,57 @@ Tabla resumen de las herramientas de IA usadas en el proyecto. El detalle de cad
   - Se usaron Claude y ChatGPT para dar formato al resultado esperado de los casos propios (estado, categoría, fuentes y motivo según el contrato de la especificación técnica). El equipo definió el contenido (qué preguntar y si corresponde responder o derivar) y verificó el formato contra `especificacion_tecnica.md` y `knowledge/knowledge_base.md`.
 - **Material generado que se corrigió o descartó y motivo:** ninguno.
 - **Próximos pasos y responsables:** Florencia y Romina agregan sus versiones y los problemas que hayan tenido al levantar el entorno [A completar: Florencia y Romina]. Florencia corrige `processor.py` según la revisión, actualiza su rama con `main` y abre un pull request hacia `main` (bloque A). Romina continúa con el workflow (bloque B) para el 8/12.
+
+
+###Domingo 6 de diciembre de 2026
+
+Fecha y participantes: Domingo 6/12/2026. Florencia Carrió
+
+Propósito de la sesión: Completar la implementación de processor.py, integrar las funciones desarrolladas y realizar revisiones cruzadas del trabajo del equipo mediante Pull Requests.
+
+Cambios realizados y evidencia asociada:
+
+Desarrollo de list_pending() para identificar consultas nuevas y consultas que deben reintentarse por tener estado error.
+
+Desarrollo de validate_response() para verificar que las respuestas de n8n cumplan con el contrato establecido.
+
+Desarrollo de process_query() para enviar las consultas al Webhook, validar las respuestas y registrar errores técnicos o de validación.
+
+Implementación de main() para coordinar la carga de configuración, recuperación del estado, procesamiento de consultas y guardado de resultados.
+
+Preparación y envío de los cambios a GitHub mediante un Pull Request desde la rama florencia hacia main.
+
+Revisión del Pull Request de Romin. Se verificaron los cambios y se consideró que estaban correctos. Se respondió el Pull Request y quedó pendiente que Romina realice la integración de sus cambios.
+
+Revisión de mi Pull Request por parte de Deborah, quien realizó observaciones y solicitó algunas modificaciones, además de incorporar la bitácora al repositorio.
+
+Decisiones y motivos: Se decidió separar las responsabilidades entre las funciones para facilitar su comprensión, prueba y mantenimiento. Se estableció que las consultas con estado resolved o needs_review no deben procesarse nuevamente, mientras que las que tienen estado error pueden reintentarse. También se realizaron revisiones cruzadas para verificar los aportes individuales antes de integrarlos a la rama principal.
+
+Dificultades y cómo se investigaron: Se trabajó sobre la lógica de validación del contrato, el manejo de errores y la integración entre las funciones. Se revisó el archivo http_client.py para comprender qué errores ya eran gestionados por el transporte HTTP y evitar duplicar responsabilidades. Las observaciones recibidas durante la revisión del Pull Request permitieron identificar ajustes pendientes.
+
+Uso de IA o ayuda externa y cómo se verificó: Se utilizó ChatGPT como apoyo para revisar la lógica, resolver dudas de implementación y preparar pruebas. Se contrastaron las sugerencias con la especificación técnica y el código existente. También se recibió retroalimentación de las compañeras mediante la revisión de Pull Requests.
+
+Material generado que se corrigió o descartó y motivo: Se descartaron archivos temporales utilizados durante las pruebas. Se mantuvieron los cambios correspondientes al módulo processor.py y se prepararon para revisión mediante Pull Request. Se incorporaron las observaciones recibidas para continuar ajustando la entrega.
+
+Próximos pasos y responsables:
+
+Florencia: realizar las correcciones solicitadas por Deborah, completar y subir la bitácora y actualizar el Pull Request.
+
+Romina: integrar los cambios de su rama luego de la revisión.
+
+Deborah: continuar con la revisión del Pull Request de Florencia una vez actualizados los cambios
+
+## Lunes 7 de diciembre de 2026
+
+- **Fecha y participantes:** Lunes 7/12/2026. Florencia Carrión.
+- **Propósito de la sesión:** Realizar las correcciones solicitadas durante la revisión del Pull Request de `processor.py` y actualizar la bitácora con el registro del trabajo realizado.
+- **Cambios realizados y evidencia asociada:**
+  - Se agregó la importación de `Path` al inicio de `processor.py`, necesaria para trabajar con las rutas de los archivos.
+  - Se modificó `list_pending()` para utilizar `sorted(inbox.glob("consulta_*.txt"))`, asegurando que las consultas se procesen en un orden predecible y que se seleccionen los archivos correspondientes.
+  - Se modificó la lectura del contenido de cada consulta utilizando `question = file.read().strip()`, para eliminar espacios en blanco y saltos de línea al inicio o al final del texto antes de enviarlo al Webhook.
+  - Se actualizó el archivo `bitacora.md` incorporando las actividades realizadas durante las distintas jornadas y las revisiones cruzadas del equipo.
+- **Decisiones y motivos:** Se decidió ordenar alfabéticamente los archivos de entrada para mantener un procesamiento consistente. También se incorporó `.strip()` para evitar enviar saltos de línea innecesarios al Webhook.
+- **Dificultades y cómo se investigaron:** Las observaciones de la revisión permitieron detectar detalles que faltaban en la implementación, como la importación de `Path` y la normalización del texto leído desde los archivos. Se revisó el código y se realizaron los ajustes correspondientes.
+- **Uso de IA o ayuda externa y cómo se verificó:** Se utilizó ChatGPT como apoyo para comprender las observaciones recibidas, realizar las correcciones y redactar la documentación. Los cambios se contrastaron con los comentarios del Pull Request y los requisitos del proyecto.
+- **Material generado que se corrigió o descartó y motivo:** Se corrigió el código de `processor.py` a partir de las observaciones de la revisión. También se actualizó la bitácora para mantener documentado el proceso de desarrollo.
+- **Próximos pasos y responsables:** Florencia actualizará el Pull Request con las correcciones realizadas y dejará los cambios disponibles para una nueva revisión de Deborah. Queda completar el documento diseno.md y escribir los comandos de ejecucion en el README por parte de Florencia.
