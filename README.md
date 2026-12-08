@@ -2,7 +2,7 @@
 
 Proyecto final integrador de la Certificación Construyendo con IA (Google + UTEC).
 
-**Estado:** en desarrollo (versión del 6 de diciembre de 2026).
+**Estado:** en desarrollo.
 
 ## Equipo
 
@@ -47,7 +47,7 @@ data/state.json  →  resolved | needs_review | error
 5. n8n lee la base de conocimiento, arma el prompt con la política de estados y llama a Gemini (`gemini-3.5-flash-lite`).
 6. n8n devuelve un objeto con seis campos: `id`, `category`, `status`, `answer`, `reason` y `sources`.
 7. Python valida que la respuesta cumpla el contrato. Si lo cumple, guarda el resultado; si no, o si falló la conexión, guarda `error` con el motivo.
-8. Al terminar, muestra un resumen de cuántas consultas quedaron en cada estado. **[A confirmar]**
+8. Después de cada consulta guarda el estado y muestra en la terminal una línea con el resultado, por ejemplo `Consulta consulta_001: resolved`. Si no queda ninguna consulta por procesar, muestra «No hay consultas pendientes.»
 
 Ejemplo de respuesta esperada para `consulta_006` («¿Cómo puedo contactar al área administrativa?»):
 
@@ -79,9 +79,9 @@ Más detalle:
 
 | Archivo o carpeta | Función | Estado |
 |---|---|---|
-| `processor.py` | Programa principal en Python | En desarrollo en la rama `florencia`: revisado el 6/12, falta corregirlo e integrarlo a `main` |
+| `processor.py` | Programa principal en Python | Implementado: revisado e integrado el 8/12 (pull request #1) |
 | `http_client.py` | Envío HTTP hacia n8n (`call_n8n`, provisto por el starter) | Listo |
-| `workflow.json` | Workflow de n8n exportado, con el prompt | En desarrollo (bloque B): se reemplaza al exportar desde n8n |
+| `workflow.json` | Workflow de n8n exportado, con el prompt, sin credenciales | Versión 1 (línea de base): integrada el 8/12 (pull request #2) |
 | `compose.yaml` | n8n 2.46.5 local en Docker | Listo (starter) |
 | `config.example.json` | Configuración de ejemplo, sin claves | Listo (starter) |
 | `knowledge/knowledge_base.md` | Base de conocimiento sintética | Listo (starter) |
@@ -105,7 +105,7 @@ En Windows, usar PowerShell.
 
 ## Cómo ejecutarlo desde una copia limpia
 
-Los pasos 1 a 3 siguen la [guía de inicio](guia_de_inicio.md) del starter y las tres integrantes los comprobaron el 6/12 (Tarea 1). Pasos 4 a 8: **[A confirmar]**
+Los pasos 1 a 3 siguen la [guía de inicio](guia_de_inicio.md) del starter y las tres integrantes los comprobaron el 6/12 (Tarea 1). Los pasos 4 a 8 se ejecutaron el 8/12 con el procesador y el workflow integrados. Falta repetirlos con respuestas de Gemini: **[A confirmar]**
 
 1. Clonar el repositorio y abrir una terminal en su carpeta:
 
@@ -129,9 +129,9 @@ Los pasos 1 a 3 siguen la [guía de inicio](guia_de_inicio.md) del starter y las
 
 3. Abrir <http://localhost:5678>, crear la cuenta local de n8n (no es la cuenta de Google) y agregar una credencial de **Google Gemini** con la clave propia (en n8n aparece como «Google Gemini(PaLM) Api account»; la prueba de conexión debe decir «Connection tested successfully»). La «licencia gratuita» que n8n ofrece al crear la cuenta no hace falta y se puede omitir. La clave queda guardada solo dentro de n8n: no se escribe en el código, el prompt, la configuración ni las capturas.
 
-4. Importar `workflow.json` desde el menú de n8n (*Import from File*), seleccionar la credencial en el nodo de Gemini y publicar (activar) el workflow. **[A confirmar]**
+4. Importar `workflow.json` desde el menú de n8n (*Import from File*). El workflow «Centro Horizonte - Gestión de consultas» tiene cinco nodos: Webhook, Read/Write Files from Disk, Extract from File, Message a model (Gemini) y Respond to Webhook. En el nodo de Gemini, elegir la credencial propia (la credencial no viaja en el archivo) y después publicar el workflow.
 
-5. Comprobar que la ruta del nodo Webhook coincide con la de `config.example.json` (`http://127.0.0.1:5678/webhook/consultas`). Se usa la URL de **producción** (`/webhook/`), no la de prueba (`/webhook-test/`), que solo funciona mientras el editor está escuchando. **[A confirmar]**
+5. El nodo Webhook recibe `POST` en la ruta `consultas`, que coincide con `config.example.json` (`http://127.0.0.1:5678/webhook/consultas`). Se usa la URL de **producción** (`/webhook/`), no la de prueba (`/webhook-test/`), que solo funciona mientras el editor está escuchando.
 
 6. Crear la configuración local a partir del ejemplo:
 
@@ -147,7 +147,7 @@ Los pasos 1 a 3 siguen la [guía de inicio](guia_de_inicio.md) del starter y las
    python3 processor.py     (Linux, macOS, WSL)
    ```
 
-8. Ver los resultados en `data/state.json`. Salida de la terminal: **[A completar]**
+8. Ver los resultados en `data/state.json`. Si el archivo no existía, el programa avisa «No existe el archivo de estado. Se inicia uno nuevo.» y lo crea. Ejemplo de salida con respuestas de Gemini: **[A completar]**
 
 ### Volver a ejecutar
 
@@ -170,12 +170,13 @@ Tampoco conviene renombrar ni mover la carpeta del repositorio: el nombre del vo
 | Síntoma | Qué revisar |
 |---|---|
 | n8n no inicia | Que Docker esté abierto. Ver los mensajes con `docker compose logs --tail 100 n8n` |
-| Las consultas quedan en `error` con «No se pudo leer la respuesta del Webhook» | Que n8n esté iniciado y el workflow publicado |
+| Las consultas quedan en `error` con «No se pudo leer la respuesta del Webhook» (en Windows, con `WinError 10061`: conexión rechazada) | Que n8n esté iniciado (`docker compose ps`) y el workflow publicado |
 | `error` con «HTTP 404» | Que la URL de `config.json` sea la de producción y coincida con la ruta del Webhook |
-| `error` por cuota o tiempo agotado | Límites de la capa gratuita de Gemini. Esperar y volver a ejecutar: solo se reintentan las que fallaron |
-| El programa se detiene diciendo que el estado está dañado | `data/state.json` no es un JSON válido. El programa no lo sobrescribe a propósito: revisarlo o renombrarlo |
+| `error` con «El Webhook devolvió HTTP 500» | Falló algo dentro del workflow. Ver en n8n la pestaña *Executions* qué nodo falló. Si es el nodo de Gemini con «Service unavailable» (503), los servidores de Google están saturados: no es un problema de la clave. Esperar y volver a ejecutar sin borrar `data/state.json`; solo se reintentan las que fallaron |
+| `error` por cuota o tiempo agotado | Límites de la capa gratuita de Gemini (la cuota agotada es el código 429; una clave inválida da 400 o 403). Esperar y volver a ejecutar: solo se reintentan las que fallaron |
+| El programa se detiene con «Error: el archivo de estado está corrupto.» | `data/state.json` no es un JSON válido. El programa no lo sobrescribe a propósito: revisarlo o renombrarlo |
 
-Mensajes exactos: **[A confirmar]**. Si el puerto 5678 está ocupado, se consulta al mentor antes de cambiarlo.
+Mensajes de cuota, tiempo agotado y de una respuesta que no cumple el contrato: **[A confirmar]**. Si el puerto 5678 está ocupado, se consulta al mentor antes de cambiarlo.
 
 ## Cómo reproducir las pruebas
 
@@ -213,7 +214,10 @@ Limitaciones del diseño, ya conocidas:
 - **Solo datos sintéticos y entorno local.** No está preparado para datos personales reales ni para publicarse en Internet. Con datos reales habría que resolver consentimiento, privacidad y qué se envía a un servicio externo.
 - **Las respuestas `resolved` deberían revisarse.** Es un prototipo: no reemplaza a una persona del equipo administrativo.
 
-Limitaciones observadas en las pruebas: **[A completar]**
+Limitaciones observadas en las pruebas:
+
+- **Dependencia de un servicio externo.** El 8/12, con el sistema completo, Gemini respondió «Service unavailable» (503) a todas las consultas: los servidores de Google estaban saturados. El sistema se comportó como se esperaba (cada consulta quedó en `error` con su motivo y se reintenta en la siguiente ejecución), pero mientras Gemini no responde ninguna consulta se resuelve ni se deriva. No se cambia de modelo porque la consigna fija `gemini-3.5-flash-lite`.
+- Resultados de las consultas comparados con los esperados: **[A completar]**
 
 El análisis completo de riesgos y medidas está en [docs/ia_responsable.md](docs/ia_responsable.md).
 
