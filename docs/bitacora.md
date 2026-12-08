@@ -36,12 +36,21 @@ Tabla resumen de las herramientas de IA usadas en el proyecto. El detalle de cad
 | 02/12 | Claude y ChatGPT | Reparto técnico: tareas que conlleva cada rol (hecho con Claude, revisado con ChatGPT) | Revisión con ChatGPT y confirmación en la reunión del 3/12 | Ninguno: se adoptó tal cual |
 | 02/12 | Gemini Notebook | Infografía preliminar de organización de roles, usada solo como referencia básica del reparto (colores) | No se usó su contenido | Ninguno |
 | 02/12 | Claude | Borradores de `ia_responsable.md`, `README.md`, `pruebas.md`, `presentacion/README.md` y esqueletos de `processor.py` y `workflow.json` | Pendiente de revisión de cada responsable de bloque | [A completar] |
+| 04/12 | Claude | Pasos para publicar el repositorio desde VS Code | Florencia verificó el resultado en GitHub | Ninguno |
+| 04/12 | ChatGPT | Bloque A: comprender los requisitos, organizar el desarrollo y dudas de Python | Sugerencias analizadas y probadas en el entorno de trabajo | Se ajustó el esqueleto inicial de `processor.py` |
+| 05/12 | ChatGPT | Bloque A: apoyo didáctico para `load_config`, `load_state` y `save_state` | Pruebas ejecutadas en Python | Archivos JSON temporales de prueba eliminados |
 | 05/12 | Claude | Revisión de los resultados esperados de las 12 consultas y propuesta de casos propios | Contraste con `knowledge_base.md` y la política de la especificación técnica | Se descartó el caso de asesoramiento migratorio; los casos propios finales los definió el equipo |
+| 06/12 | Claude | Comandos del entorno (Tarea 1) y revisión de `processor.py` | Salida real de la terminal; Deborah revisó las observaciones contra la especificación | Ninguno |
+| 06/12 | Claude y ChatGPT | Formato del resultado esperado de los casos propios | Contraste con la especificación técnica y la base de conocimiento | Ninguno: el contenido lo definió el equipo |
+| 06/12 | ChatGPT | Bloque A: lógica de `processor.py`, dudas de implementación y pruebas | Contraste con la especificación técnica y el código existente | Archivos temporales de prueba descartados |
 | 06/12 | ChatGPT | Preparación del entorno local y configuración de n8n | Salida de Docker en la terminal y acceso a n8n desde el navegador | Se descartó la configuración del asistente integrado de n8n |
 | 06/12 | ChatGPT | Construcción del workflow y lectura de la base de conocimiento | Contraste con compose.yaml y comprobación de la existencia del archivo | Se corrigió la ruta de acceso al archivo dentro de Docker |
 | 06/12 | ChatGPT | Conexión con Gemini y elaboración del prompt inicial | Prueba directa de la API mediante curl y contraste con la especificación técnica | Se reemplazó la clave inválida por una generada en Google AI Studio |
 | 06/12 | ChatGPT | Pruebas del workflow, interpretación de errores y ajuste de la respuesta JSON | Ejecuciones reales en n8n y respuestas HTTP obtenidas en VS Code | Se corrigió la expresión de Respond to Webhook y se detectó un error de clasificación pendiente de mejora |
 | 06/12 | ChatGPT | Revisión cruzada de los casos propios del bloque C | Contraste con docs/pruebas.md y la especificación técnica | Se propuso agregar una consulta fuera de alcance, pendiente de aprobación del equipo |
+| 07/12 | Claude | Ramas, conflicto del pull request #2 y explicación de `processor.py` | Página del pull request #2; código de la rama `florencia` y especificación técnica | Ninguno |
+| 07/12 | ChatGPT | Bloque B: comandos de Git, resolución de conflictos y documentación técnica | Terminal y revisión de los archivos modificados | Conflictos de integración corregidos |
+| 07/12 | ChatGPT | Bloque A: comprender las observaciones de la revisión y corregir `processor.py` | Contraste con los comentarios del pull request y los requisitos | `processor.py` corregido según la revisión |
 
 ## Registro de trabajo
 
@@ -56,37 +65,27 @@ Tabla resumen de las herramientas de IA usadas en el proyecto. El detalle de cad
 - **Material generado que se corrigió o descartó y motivo:** se descartó la creación de una cuenta de n8n Cloud prevista en el borrador, porque luego se confirmó que la consigna pide n8n local en Docker.
 - **Próximos pasos y responsables:** detallar el plan tarea por tarea a partir de las consignas (tareas 0 a 6 y starter v0.3.0) y compartirlo con el equipo (las tres).
 
-### 1 de diciembre de 2026 · Lectura de las consignas y plan por tarea
+### 1 de diciembre de 2026 · Lectura de las consignas, plan por tarea y primera sesión del equipo
 
-- **Fecha y participantes:** 01/12/2026. Deborah.
-- **Propósito de la sesión:** leer las consignas oficiales (tareas 0 a 6 en la plataforma y starter v0.3.0) y organizar el plan por tarea a partir de ellas.
+- **Fecha y participantes:** 01/12/2026. Deborah (lectura de las consignas y plan por tarea) y sesión del equipo con Deborah, Florencia y Romina.
+- **Propósito de la sesión:** leer las consignas oficiales (tareas 0 a 6 en la plataforma y starter v0.3.0) y organizar el plan por tarea a partir de ellas. En equipo, leer la consigna para empezar a discutir el diseño, estudiar los archivos del starter (ZIP `utec_integrador_starter_v0.3.0`) e identificar qué partes componen el sistema y cómo repartirlas.
 - **Cambios realizados y evidencia asociada:**
   - Lectura de `especificacion_tecnica.md`, `criterios_evaluacion.md`, `guia_de_inicio.md` y las tareas 0 a 6.
   - Plan de trabajo por tarea: calendario de plazos internos por tarea, recorrido de una consulta, los tres estados (`resolved`, `needs_review` y `error`) y bloques "a definir".
   - Tres infografías para el equipo (`Infografias/`): cronograma, distribución de bloques y mapa de la entrega, con una versión clara y tres opciones de estilo.
+  - Lectura conjunta de la consigna (Tarea 0) y de los archivos del starter: `README.md`, `guia_de_inicio.md`, `especificacion_tecnica.md`, `criterios_evaluacion.md`, `compose.yaml`, `http_client.py`, `inbox/`, `knowledge/knowledge_base.md` y `plantillas/`.
+  - Identificación de las partes del sistema: procesador en Python, workflow de n8n con Gemini, y pruebas y documentación.
+  - Borrador de `docs/diseno.md` v1 siguiendo la plantilla: problema y alcance, recorrido de una consulta con diagrama, responsabilidades de Python, n8n y Gemini, decisiones con su alternativa descartada, los casos de la Tarea 0 con consultas reales del inbox y bloques A, B y C sin responsables. Quedaron marcados como [A decidir] el tope de reintentos, la pausa entre consultas por la cuota de Gemini y la temperatura del modelo.
 - **Decisiones y motivos:**
   - Se usa n8n 2.46.5 local en Docker y gemini-3.5-flash-lite, como indican la especificación y la guía de inicio del starter. Python solo con la biblioteca estándar.
   - La asignación de bloques queda para una decisión del equipo (2/12), para que cada integrante elija con información completa.
   - Plazos internos con margen antes de la defensa: esperados previos el 5/12, control de carga el 6/12 y construcción terminada el 8/12, porque la plataforma no fija fechas por tarea.
   - La bitácora y el diseño se priorizan desde el primer día, porque bitácora, proceso y decisiones valen 45 de los 100 puntos.
-- **Dificultades y cómo se investigaron:** las tareas de la plataforma no traen fechas. Se tomaron el período del 1 al 14 y la defensa del 15 de la presentación del integrador y se repartieron las tareas en ese rango.
-- **Uso de IA o ayuda externa y cómo se verificó:** Claude ayudó a armar el plan por tarea a partir de las consignas oficiales. Gemini generó las infografías. Se escribió un texto de referencia (`Infografias/Texto correcto de las infografias.md`) para revisar cada imagen contra las consignas y el plan.
-- **Material generado que se corrigió o descartó y motivo:** se descartaron las infografías de Gemini; en su lugar se usó la presentación de división de roles hecha con Claude (`Presentacion/Roles del equipo.pptx`). Motivo: [A completar]. Se quitó del plan la asignación de personas a los bloques, porque todavía no estaba acordada.
+  - [A completar: decisiones de la sesión del equipo]
+- **Dificultades y cómo se investigaron:** las tareas de la plataforma no traen fechas. Se tomaron el período del 1 al 14 y la defensa del 15 de la presentación del integrador y se repartieron las tareas en ese rango. [A completar: dificultades de la sesión del equipo]
+- **Uso de IA o ayuda externa y cómo se verificó:** Claude ayudó a armar el plan por tarea a partir de las consignas oficiales. Gemini generó las infografías. Se escribió un texto de referencia (`Infografias/Texto correcto de las infografias.md`) para revisar cada imagen contra las consignas y el plan. El borrador de `diseno.md` se generó con Claude a partir de la plantilla, la especificación técnica y los criterios. Qué revisó o cambió el equipo: [A completar]
+- **Material generado que se corrigió o descartó y motivo:** se descartaron las infografías de Gemini; en su lugar se usó la presentación de división de roles hecha con Claude (`Presentacion/Roles del equipo.pptx`). Motivo: [A completar]. Se quitó del plan la asignación de personas a los bloques, porque todavía no estaba acordada. [A completar: material del borrador de `diseno.md`]
 - **Próximos pasos y responsables:** reunión del equipo para asignar los bloques A, B y C y empezar `docs/diseno.md` v1 (las tres, 2/12). Preparar el entorno (Tarea 1, 2 al 3/12).
-
-### 1 de diciembre de 2026 · Primera sesión del equipo: lectura de la consigna y organización
-
-- **Fecha y participantes:** 01/12/2026. Deborah, Florencia y Romina.
-- **Propósito de la sesión:** leer la consigna en equipo para empezar a discutir el diseño, estudiar los archivos del starter (ZIP `utec_integrador_starter_v0.3.0`) e identificar qué partes componen el sistema y cómo repartirlas.
-- **Cambios realizados y evidencia asociada:**
-  - Lectura conjunta de la consigna (Tarea 0) y de los archivos del starter: `README.md`, `guia_de_inicio.md`, `especificacion_tecnica.md`, `criterios_evaluacion.md`, `compose.yaml`, `http_client.py`, `inbox/`, `knowledge/knowledge_base.md` y `plantillas/`.
-  - Identificación de las partes del sistema: procesador en Python, workflow de n8n con Gemini, y pruebas y documentación.
-  - Borrador de `docs/diseno.md` v1 siguiendo la plantilla: problema y alcance, recorrido de una consulta con diagrama, responsabilidades de Python, n8n y Gemini, decisiones con su alternativa descartada, los casos de la Tarea 0 con consultas reales del inbox y bloques A, B y C sin responsables. Quedaron marcados como [A decidir] el tope de reintentos, la pausa entre consultas por la cuota de Gemini y la temperatura del modelo.
-- **Decisiones y motivos:** [A completar]
-- **Dificultades y cómo se investigaron:** [A completar]
-- **Uso de IA o ayuda externa y cómo se verificó:** el borrador de `diseno.md` se generó con Claude a partir de la plantilla, la especificación técnica y los criterios. Qué revisó o cambió el equipo: [A completar]
-- **Material generado que se corrigió o descartó y motivo:** [A completar]
-- **Próximos pasos y responsables:** [A completar]
 
 ### 2 de diciembre de 2026 · Recursos de IA responsable y detalle de cada bloque
 
@@ -127,287 +126,151 @@ Tabla resumen de las herramientas de IA usadas en el proyecto. El detalle de cad
 - **Material generado que se corrigió o descartó y motivo:** ninguno. La infografía preliminar de Gemini Notebook se usó solo como referencia básica del reparto (tres roles con sus colores), no por su contenido. El contenido de cada rol es el reparto técnico armado con Claude y revisado con ChatGPT, que se adoptó sin cambios. Evidencia: `Infografias/Organizacion de roles - preliminar.pdf` y `Presentacion/Roles del equipo.pptx`.
 - **Próximos pasos y responsables:** cada integrante comienza su bloque. Revisión cruzada: Florencia revisa a Romina, Romina revisa a Deborah y Deborah revisa a Florencia. Sumar a Florencia y Romina como colaboradoras del repositorio de GitHub (Deborah), que quedó publicado el 4/12. Preparar el entorno (Tarea 1, las tres). Esperados previos de las 12 consultas para el 5/12 (Deborah, bloque C).
 
-###Viernes 4 de diciembre de 2026
+### 4 de diciembre de 2026 · Creación del repositorio en GitHub e inicio del procesador
 
--**Fecha y participantes:** Viernes 4/12/2026. Florencia Carrión.
+- **Fecha y participantes:** 04/12/2026. Deborah (creación del repositorio), Florencia (control del repositorio e inicio del bloque A).
+- **Propósito de la sesión:** crear el repositorio del proyecto en GitHub con la estructura de la Tarea 6 y verificar que estuviera completo. Iniciar el desarrollo de `processor.py`, encargado de gestionar el procesamiento de las consultas y la comunicación con el webhook de n8n (bloque A).
+- **Cambios realizados y evidencia asociada:**
+  - Deborah creó el repositorio `sistema-inteligente-de-consultas` en GitHub con el contenido de la carpeta `Entrega/` (README, `docs/`, `presentacion/`, archivos del starter, esqueletos de `processor.py` y `workflow.json`, `.gitignore`). Florencia lo revisó y confirmó que estaba completo. Se invitó a Florencia y a Romina como colaboradoras: Florencia aceptó el 4/12 y la invitación de Romina quedó pendiente. Evidencia: historial de commits y página de colaboradores del repositorio.
+  - Bloque A (Florencia): creación de la rama de trabajo `florencia`; creación de `processor.py` con la estructura inicial de funciones; revisión de la especificación técnica para identificar las responsabilidades del módulo; primeros avances en la implementación de las funciones.
+- **Decisiones y motivos:**
+  - El control del repositorio lo hizo Florencia para que la revisión la hiciera una integrante distinta de quien subió los archivos, como en la revisión cruzada acordada.
+  - Bloque A: se decidió trabajar en una rama independiente para desarrollar y probar los cambios antes de integrarlos a la rama principal mediante un pull request.
+- **Dificultades y cómo se investigaron:**
+  - Repositorio: [A completar]
+  - Bloque A: fue necesario interpretar la estructura del proyecto y organizar las tareas de acuerdo con los requisitos de la especificación técnica. Se revisaron los archivos proporcionados como punto de partida.
+- **Uso de IA o ayuda externa y cómo se verificó:**
+  - Se siguieron los pasos que dio Claude para publicar el repositorio desde VS Code. Florencia verificó el resultado en GitHub.
+  - Bloque A: se utilizó ChatGPT como apoyo para comprender los requisitos, organizar el desarrollo y resolver dudas sobre Python. Las sugerencias se analizaron y se probaron en el entorno de trabajo.
+- **Material generado que se corrigió o descartó y motivo:** repositorio: ninguno. Bloque A: se trabajó sobre el esqueleto inicial de `processor.py`, ajustando su estructura según las responsabilidades identificadas.
+- **Próximos pasos y responsables:** recordarle a Romina que acepte la invitación al repositorio (Deborah). Preparar el entorno (Tarea 1, las tres). Esperados previos de las 12 consultas (Deborah, bloque C). Continuar con la implementación y prueba de las funciones de `processor.py` (Florencia).
 
--**Propósito de la sesin**: Iniciar el desarrollo del módulo processor.py, encargado de gestionar el procesamiento de las consultas y la comunicación con el Webhook de n8n.
+### 5 de diciembre de 2026 · Inicio del bloque C y funciones de configuración y estado del procesador
 
--**Cambios realizados y evidencia asociada:**
+- **Fecha y participantes:** 05/12/2026. Deborah (bloque C) y Florencia (bloque A).
+- **Propósito de la sesión:** comenzar el trabajo del bloque C · Pruebas y documentación. Avanzar en la implementación de las funciones de configuración y persistencia del estado de `processor.py` (bloque A).
+- **Cambios realizados y evidencia asociada:**
+  - Bloque C (Deborah): se abrió un espacio de trabajo con IA dedicado al bloque C, que funciona como guía de las tareas del rol y seguimiento de la ejecución de cada parte. Se revisaron los resultados esperados de las 12 consultas en `docs/pruebas.md` contra `knowledge/knowledge_base.md` y la especificación técnica. Se definieron tres casos propios con sus resultados esperados: `consulta_013` (becas para extranjeros residentes), `consulta_014` (convenios con empresas) y `consulta_015` (cupos reservados por inclusión), con sus archivos en `inbox/`. Se registró el entorno de pruebas: n8n 2.46.5, la versión que fija `compose.yaml`. Se agregaron los casos propios a la decisión 3 de `docs/diseno.md` y a `docs/ia_responsable.md`, donde además se sumó un riesgo nuevo (13): que el sistema responda "no" sobre becas o cupos por inclusión porque la base no los menciona.
+  - Bloque A (Florencia): desarrollo de `load_config()` para cargar y validar el archivo de configuración, de `load_state()` para recuperar los resultados guardados previamente y de `save_state()` para guardar el estado actualizado en formato JSON. Pruebas para comprobar la carga de configuraciones, el manejo de archivos inexistentes y corruptos, y la escritura y actualización del archivo de estado.
+- **Decisiones y motivos:**
+  - Bloque C: llevar el bloque con una guía propia y un seguimiento por partes, para no perder de vista ninguno de sus entregables (esperados de las 12 consultas, casos propios, comprobaciones técnicas, comparación antes/después, `docs/pruebas.md` y `presentacion/README.md`). Los tres casos propios se eligieron para probar derivaciones que las 12 consultas públicas no cubren del todo: temas relacionados con el ingreso sobre los que la base no dice nada (013 y 015), donde el sistema no debe contestar "no hay", y un tema que la base reserva a gestión humana (014). La 013 lleva categoría `inscripciones` porque la beca es algo previo al curso, de la ventana de ingreso. Las pruebas se hacen con n8n 2.46.5 porque es la versión con la que se levanta y se corrige el proyecto.
+  - Bloque A: se decidió utilizar el modo de escritura `"w"` para guardar el diccionario completo del estado, ya que el programa actualiza los resultados existentes y necesita conservarlos. También se estableció que un archivo de estado corrupto debe generar un error visible y no sobrescribirse automáticamente.
+- **Dificultades y cómo se investigaron:**
+  - Bloque C: distinguir cuándo una negación de la base permite responder y cuándo hay que derivar. Se resolvió con la política de la especificación técnica: una negación explícita sobre un tema dentro del alcance resuelve; "no hay información publicada" no confirma que algo no exista; y si una parte de la consulta no se puede responder, se deriva la consulta completa.
+  - Bloque A: surgieron dudas sobre los modos de apertura de archivos (`"w"` y `"a"`), el manejo de excepciones y la lectura de archivos JSON. Se revisó el funcionamiento de estas herramientas y se realizaron pruebas individuales.
+- **Uso de IA o ayuda externa y cómo se verificó:**
+  - Bloque C: se usa Claude como guía del rol y para el seguimiento de cada parte. Lo que proponga se contrasta con `knowledge/knowledge_base.md`, la especificación técnica y la rúbrica. Se verificó cada resultado esperado contra la sección de la base que lo respalda y contra la política de estados.
+  - Bloque A: se utilizó ChatGPT como apoyo didáctico para comprender las funciones y las decisiones de implementación. Las propuestas se verificaron mediante pruebas ejecutadas en Python.
+- **Material generado que se corrigió o descartó y motivo:**
+  - Bloque C: se descartó un caso propio propuesto por la IA (asesoramiento migratorio), porque no se relaciona con las condiciones de ingreso al curso; se reemplazó por la consulta sobre becas para extranjeros residentes. Se sumaron los casos de convenios con empresas y de cupos por inclusión.
+  - Bloque A: se utilizaron archivos JSON temporales para probar la lectura y escritura del estado. Se eliminaron al finalizar las pruebas para no incorporarlos al repositorio.
+- **Próximos pasos y responsables:**
+  - Florencia continúa con la identificación de consultas pendientes y la validación de las respuestas recibidas desde n8n (bloque A).
+  - Preguntas a discutir en equipo, que se registran en `docs/diseno.md` una vez decididas (las tres):
+    - consulta_012 («¿Cuánto dura el curso?»): ¿se deriva por ambigua o se responde con las duraciones de los tres cursos? La política de la especificación indica derivar las consultas ambiguas.
+    - consulta_007, 008, 009 y 010 tienen dos temas: ¿qué categoría principal lleva cada una y por qué? La especificación pide justificar la elección. La propuesta de la decisión 2 de `docs/diseno.md` (si se deriva, la categoría del tema que provoca la derivación) daría `calendario` en la 009, y `docs/pruebas.md` hoy dice `inscripciones`.
+    - Casos propios consulta_013 (becas para residentes extranjeros), consulta_014 (convenios con empresas) y consulta_015 (cupos por inclusión): ¿se aprueban con los resultados esperados de `docs/pruebas.md`? En la 013, ¿se confirma la categoría `inscripciones`?
 
-Creación de la rama de trabajo florencia.
-
-Creación del archivo processor.py con la estructura inicial de funciones.
-
-Revisión de la especificación técnica para identificar las responsabilidades del módulo.
-
-Primeros avances en la implementación de las funciones.
-
--**Decisiones y motivos:** Se decidió trabajar en una rama independiente para desarrollar y probar los cambios antes de integrarlos a la rama principal mediante un Pull Request.
-
-Dificultades y cómo se investigaron: Fue necesario interpretar la estructura del proyecto y organizar las tareas de acuerdo con los requisitos de la especificación técnica. Se revisaron los archivos proporcionados como punto de partida.
-
-Uso de IA o ayuda externa y cómo se verificó: Se utilizó ChatGPT como apoyo para comprender los requisitos, organizar el desarrollo y resolver dudas sobre Python. Las sugerencias se analizaron y se probaron en el entorno de trabajo.
-
-Material generado que se corrigió o descartó y motivo: Se trabajó sobre el esqueleto inicial de processor.py, ajustando su estructura según las responsabilidades identificadas.
-
-Próximos pasos y responsables: Continuar con la implementación y prueba de las funciones del módulo.
-
-### 4 de diciembre de 2026 · Creación del repositorio en GitHub
-
-- **Fecha y participantes:** 04/12/2026. Deborah (creación) y Florencia (control).
-- **Propósito de la sesión:** crear el repositorio del proyecto en GitHub con la estructura de la Tarea 6 y verificar que estuviera completo.
-- **Cambios realizados y evidencia asociada:** Deborah creó el repositorio `sistema-inteligente-de-consultas` en GitHub con el contenido de la carpeta `Entrega/` (README, `docs/`, `presentacion/`, archivos del starter, esqueletos de `processor.py` y `workflow.json`, `.gitignore`). Florencia lo revisó y confirmó que estaba completo. Se invitó a Florencia y a Romina como colaboradoras: Florencia aceptó el 4/12 y la invitación de Romina quedó pendiente. Evidencia: historial de commits y página de colaboradores del repositorio.
-- **Decisiones y motivos:** el control lo hizo Florencia para que la revisión la hiciera una integrante distinta de quien subió los archivos, como en la revisión cruzada acordada.
-- **Dificultades y cómo se investigaron:** [A completar]
-- **Uso de IA o ayuda externa y cómo se verificó:** se siguieron los pasos que dio Claude para publicar el repositorio desde VS Code. Florencia verificó el resultado en GitHub.
-- **Material generado que se corrigió o descartó y motivo:** ninguno.
-- **Próximos pasos y responsables:** recordarle a Romina que acepte la invitación al repositorio (Deborah). Preparar el entorno (Tarea 1, las tres). Esperados previos de las 12 consultas (Deborah, bloque C).
-
-
-
-### 5 de diciembre de 2026 · Inicio del bloque C (Deborah)
-
-- **Fecha y participantes:** 05/12/2026. Deborah.
-- **Propósito de la sesión:** comenzar el trabajo del bloque C · Pruebas y documentación.
-- **Cambios realizados y evidencia asociada:** se abrió un espacio de trabajo con IA dedicado al bloque C, que funciona como guía de las tareas del rol y seguimiento de la ejecución de cada parte. Se revisaron los resultados esperados de las 12 consultas en `docs/pruebas.md` contra `knowledge/knowledge_base.md` y la especificación técnica. Se definieron tres casos propios con sus resultados esperados: `consulta_013` (becas para extranjeros residentes), `consulta_014` (convenios con empresas) y `consulta_015` (cupos reservados por inclusión), con sus archivos en `inbox/`. Se registró el entorno de pruebas: n8n 2.46.5, la versión que fija `compose.yaml`. Se agregaron los casos propios a la decisión 3 de `docs/diseno.md` y a `docs/ia_responsable.md`, donde además se sumó un riesgo nuevo (13): que el sistema responda "no" sobre becas o cupos por inclusión porque la base no los menciona.
-- **Decisiones y motivos:** llevar el bloque C con una guía propia y un seguimiento por partes, para no perder de vista ninguno de sus entregables (esperados de las 12 consultas, casos propios, comprobaciones técnicas, comparación antes/después, `docs/pruebas.md` y `presentacion/README.md`). Los tres casos propios se eligieron para probar derivaciones que las 12 consultas públicas no cubren del todo: temas relacionados con el ingreso sobre los que la base no dice nada (013 y 015), donde el sistema no debe contestar "no hay", y un tema que la base reserva a gestión humana (014). La 013 lleva categoría `inscripciones` porque la beca es algo previo al curso, de la ventana de ingreso. Las pruebas se hacen con n8n 2.46.5 porque es la versión con la que se levanta y se corrige el proyecto.
-- **Dificultades y cómo se investigaron:** distinguir cuándo una negación de la base permite responder y cuándo hay que derivar. Se resolvió con la política de la especificación técnica: una negación explícita sobre un tema dentro del alcance resuelve; "no hay información publicada" no confirma que algo no exista; y si una parte de la consulta no se puede responder, se deriva la consulta completa.
-- **Uso de IA o ayuda externa y cómo se verificó:** se usa Claude como guía del rol y para el seguimiento de cada parte. Lo que proponga se contrasta con `knowledge/knowledge_base.md`, la especificación técnica y la rúbrica Hoy se verificó cada resultado esperado contra la sección de la base que lo respalda y contra la política de estados.
-- **Material generado que se corrigió o descartó y motivo:** se descartó un caso propio propuesto por la IA (asesoramiento migratorio), porque no se relaciona con las condiciones de ingreso al curso; se reemplazó por la consulta sobre becas para extranjeros residentes. Se sumaron los casos de convenios con empresas y de cupos por inclusión.
-- **Próximos pasos y responsables:** preguntas a discutir en equipo, que se registran en `docs/diseno.md` una vez decididas (las tres):
-  - consulta_012 («¿Cuánto dura el curso?»): ¿se deriva por ambigua o se responde con las duraciones de los tres cursos? La política de la especificación indica derivar las consultas ambiguas.
-  - consulta_007, 008, 009 y 010 tienen dos temas: ¿qué categoría principal lleva cada una y por qué? La especificación pide justificar la elección. La propuesta de la decisión 2 de `docs/diseno.md` (si se deriva, la categoría del tema que provoca la derivación) daría `calendario` en la 009, y `docs/pruebas.md` hoy dice `inscripciones`.
-  - Casos propios consulta_013 (becas para residentes extranjeros), consulta_014 (convenios con empresas) y consulta_015 (cupos por inclusión): ¿se aprueban con los resultados esperados de `docs/pruebas.md`? En la 013, ¿se confirma la categoría `inscripciones`?
-
-  6 de diciembre de 2026 · Preparación del entorno e inicio del bloque B (Romina)
-
-•⁠  ⁠Fecha y participantes: 06/12/2026. Romina.
-•⁠  ⁠Propósito de la sesión: preparar el entorno local e iniciar el desarrollo del bloque B · Workflow n8n y Gemini.
-•⁠  ⁠Cambios realizados y evidencia asociada:
-    * Apertura del repositorio sistema-inteligente-de-consultas desde Visual Studio Code.
-    * Revisión del archivo compose.yaml para conocer la configuración del entorno.
-    * Descarga e inicio de n8n mediante el comando docker compose up -d.
-    * Creación del contenedor, la red y el volumen de Docker.
-    * Acceso a n8n desde http://localhost:5678.
-•⁠  ⁠Decisiones y motivos: mantener la versión 2.46.5 de n8n establecida en el starter, sin actualizarla ni modificar el archivo compose.yaml, para garantizar la compatibilidad entre los entornos de las integrantes y el entorno de evaluación.
-•⁠  ⁠Dificultades y cómo se investigaron: durante la configuración inicial se intentó conectar un proveedor de inteligencia artificial desde el asistente de n8n, lo que generó errores de conexión. Se identificó que esta configuración no era necesaria para construir el workflow solicitado.
-•⁠  ⁠Uso de IA o ayuda externa y cómo se verificó: se utilizó ChatGPT como apoyo para interpretar los comandos de Docker, comprender el entorno de n8n y orientar la configuración inicial. Se verificaron los resultados mediante la salida de la terminal de VS Code y el acceso efectivo a n8n desde el navegador.
-•⁠  ⁠Material generado que se corrigió o descartó y motivo: se descartó la configuración del asistente de IA integrado en n8n, ya que la conexión con Gemini debía realizarse directamente desde un nodo del workflow.
-•⁠  ⁠Próximos pasos y responsables: construir el workflow, configurar la lectura de la base de conocimiento y conectar Gemini (Romina).
-
-6 de diciembre de 2026 · Construcción del workflow y lectura de la base de conocimiento (Romina)
-
-•⁠  ⁠Fecha y participantes: 06/12/2026. Romina.
-•⁠  ⁠Propósito de la sesión: construir el flujo de trabajo en n8n para recibir consultas y acceder a la documentación institucional del Centro Horizonte.
-•⁠  ⁠Cambios realizados y evidencia asociada:
-    * Creación del workflow en n8n.
-    * Configuración del nodo Webhook con método POST, ruta consultas y respuesta mediante Respond to Webhook.
-    * Incorporación del nodo Read/Write Files from Disk para leer knowledge_base.md.
-    * Configuración de la ruta /files/knowledge/knowledge_base.md.
-    * Incorporación del nodo Extract from File para convertir el contenido del archivo en texto y almacenarlo en el campo knowledge_base.
-•⁠  ⁠Decisiones y motivos: utilizar nodos específicos para la lectura y extracción del archivo, manteniendo la base de conocimiento separada del prompt. De esta manera, el workflow puede consultar el contenido actualizado del archivo sin tener que modificar manualmente las instrucciones de Gemini.
-•⁠  ⁠Dificultades y cómo se investigaron: se necesitó distinguir entre la ubicación del archivo dentro del repositorio y su ubicación dentro del contenedor de Docker. Se revisó compose.yaml y se comprobó la existencia del archivo mediante el comando find . -name "knowledge_base.md".
-•⁠  ⁠Uso de IA o ayuda externa y cómo se verificó: se utilizó ChatGPT como guía para seleccionar y configurar los nodos de n8n. Las sugerencias se contrastaron con la configuración del archivo compose.yaml, la estructura del repositorio y la especificación técnica.
-•⁠  ⁠Material generado que se corrigió o descartó y motivo: se utilizó la ruta interna del contenedor de Docker en lugar de la ruta relativa del repositorio, para permitir que n8n acceda a la base de conocimiento.
-•⁠  ⁠Próximos pasos y responsables: configurar la conexión con Gemini, seleccionar el modelo requerido y elaborar el prompt según la política de estados (Romina).
-
-6 de diciembre de 2026 · Conexión con Gemini y elaboración del prompt (Romina)
-
-•⁠  ⁠Fecha y participantes: 06/12/2026. Romina.
-•⁠  ⁠Propósito de la sesión: conectar Gemini al workflow y elaborar las instrucciones necesarias para clasificar y responder las consultas según la especificación técnica.
-•⁠  ⁠Cambios realizados y evidencia asociada:
-    * Incorporación del nodo Google Gemini mediante la operación Message a Model.
-    * Generación de una API Key desde Google AI Studio y configuración de la credencial en n8n.
-    * Selección del modelo gemini-3.5-flash-lite.
-    * Lectura de especificacion_tecnica.md y README.md para elaborar el prompt inicial.
-    * Configuración del prompt mediante expresiones dinámicas para incorporar la base de conocimiento, el identificador y la pregunta recibida.
-    * Activación de las opciones Simplify Output y Output Content as JSON.
-•⁠  ⁠Decisiones y motivos: utilizar exclusivamente la información de la base de conocimiento, respetar las categorías y los estados definidos en la especificación técnica y solicitar una respuesta JSON con los seis campos del contrato. Se incorporó una instrucción para evitar que las consultas puedan modificar las reglas del prompt. La API Key se guardó únicamente en las credenciales de n8n.
-•⁠  ⁠Dificultades y cómo se investigaron: inicialmente, la conexión con Gemini devolvía el error Bad Request. Se realizó una consulta directa a la API de Google mediante curl desde la terminal de VS Code, que devolvió el error API_KEY_INVALID. Se identificó que era necesario generar una clave válida desde Google AI Studio. Después de hacerlo, n8n confirmó la conexión.
-•⁠  ⁠Uso de IA o ayuda externa y cómo se verificó: se utilizó ChatGPT para orientar la configuración de Gemini, investigar el error de conexión y elaborar el borrador del prompt. Las instrucciones se contrastaron con la especificación técnica y el README. La conexión se verificó mediante la validación de la credencial en n8n.
-•⁠  ⁠Material generado que se corrigió o descartó y motivo: se descartó la credencial inicial por no ser una clave válida de Google. El prompt se adaptó a los requisitos específicos del proyecto, evitando utilizar instrucciones genéricas que no respetaran el contrato JSON.
-•⁠  ⁠Próximos pasos y responsables: configurar el nodo Respond to Webhook y realizar las primeras pruebas de ejecución completa (Romina).
-
-6 de diciembre de 2026 · Pruebas de funcionamiento y corrección de errores (Romina)
-
-•⁠  ⁠Fecha y participantes: 06/12/2026. Romina.
-•⁠  ⁠Propósito de la sesión: comprobar el funcionamiento completo del workflow y verificar que la respuesta cumpla con el contrato JSON establecido en la especificación técnica.
-•⁠  ⁠Cambios realizados y evidencia asociada:
-    * Configuración del nodo Respond to Webhook para devolver una respuesta JSON.
-    * Envío de consultas de prueba mediante el comando curl desde la terminal de VS Code.
-    * Corrección de la ruta de acceso a la base de conocimiento.
-    * Adaptación de la respuesta de Gemini mediante la expresión {{ JSON.parse($json.content.parts[0].text) }} para devolver directamente los seis campos requeridos.
-    * Primera prueba exitosa (prueba_001): consulta sobre el contacto con el área administrativa. Se obtuvo HTTP 200, estado resolved, categoría institucion y una respuesta acorde con el ejemplo de la especificación técnica.
-    * Segunda prueba (prueba_002): consulta sobre la disponibilidad de cursos presenciales en enero de 2027. Se obtuvo HTTP 200 y un JSON válido, pero Gemini asignó el estado resolved cuando correspondía needs_review.
-•⁠  ⁠Decisiones y motivos: separar la comprobación técnica del workflow de la evaluación de la calidad de las respuestas. Conservar el prompt inicial sin modificaciones para establecer una línea de base que permita comparar los resultados antes y después de implementar la mejora.
-•⁠  ⁠Dificultades y cómo se investigaron:
-    * La primera solicitud devolvió HTTP 200, pero sin contenido. Se revisó el historial de ejecuciones de n8n y se inició una prueba del workflow completo.
-    * Se obtuvo un error HTTP 500. Al revisar los nodos se identificó el mensaje No file(s) found. Se corrigió la ruta y se verificó el acceso al archivo mediante docker compose exec n8n ls -l /files/knowledge/knowledge_base.md.
-    * Gemini devolvía información adicional que no formaba parte del contrato JSON. Se corrigió mediante la extracción y conversión del contenido de su respuesta.
-    * Se detectó una clasificación incorrecta ante una consulta sobre disponibilidad futura de cursos, lo que representa una posible oportunidad de mejora del prompt.
-•⁠  ⁠Uso de IA o ayuda externa y cómo se verificó: se utilizó ChatGPT para interpretar los errores, identificar sus posibles causas y proponer correcciones. Cada sugerencia técnica se comprobó mediante nuevas ejecuciones del workflow y la revisión de las respuestas obtenidas en la terminal. Los resultados se contrastaron con la especificación técnica y los esperados registrados en docs/pruebas.md.
-•⁠  ⁠Material generado que se corrigió o descartó y motivo: se reemplazó la expresión inicial {{ $json }} del nodo Respond to Webhook porque devolvía información adicional de Gemini. Se mantuvo el prompt inicial para no alterar la línea de base antes de realizar las pruebas completas.
-•⁠  ⁠Próximos pasos y responsables: publicar el workflow localmente, verificar la URL de producción, exportar el workflow sin credenciales, coordinar las pruebas con las compañeras y definir en equipo la mejora que se implementará.
-
-6 de diciembre de 2026 · Revisión cruzada del bloque C (Romina)
-
-•⁠  ⁠Fecha y participantes: 06/12/2026. Romina.
-•⁠  ⁠Propósito de la sesión: revisar las consultas adicionales propuestas por Deborah y sus resultados esperados, de acuerdo con la responsabilidad de revisión cruzada asignada al bloque B.
-•⁠  ⁠Cambios realizados y evidencia asociada:
-    * Lectura de docs/pruebas.md y comprobación de la existencia de los 15 archivos de consultas en la carpeta inbox/.
-    * Revisión de los casos propios sobre becas para extranjeros residentes, convenios empresariales y cupos reservados por inclusión.
-    * Comparación de los resultados esperados con la política de estados de la especificación técnica.
-    * Identificación de la ausencia de un caso que evalúe específicamente la categoría fuera_de_alcance.
-    * Propuesta de una cuarta consulta propia sobre la renovación de un pasaporte.
-    * Identificación de la coincidencia entre el error observado durante las pruebas del workflow y el comportamiento esperado de la consulta_011.
-•⁠  ⁠Decisiones y motivos: considerar adecuados los tres casos adicionales propuestos y sugerir una cuarta consulta para ampliar la cobertura de las pruebas. El objetivo es comprobar que Gemini pueda diferenciar entre la falta de información sobre un tema institucional y una consulta completamente ajena al Centro Horizonte.
-•⁠  ⁠Dificultades y cómo se investigaron: se observó que dos de las tres consultas adicionales evalúan situaciones similares de ausencia de información. Se revisaron las categorías permitidas en especificacion_tecnica.md para identificar escenarios que todavía no estaban contemplados.
-•⁠  ⁠Uso de IA o ayuda externa y cómo se verificó: se utilizó ChatGPT como apoyo para analizar las consultas propuestas, contrastar sus resultados esperados con la especificación técnica e identificar posibles casos adicionales. Se revisó la correspondencia de las sugerencias con los requisitos del proyecto.
-•⁠  ⁠Material generado que se corrigió o descartó y motivo: no se modificaron las consultas existentes ni los archivos del bloque C. La incorporación de una cuarta consulta quedó como propuesta para discutir con Deborah y el equipo.
-•⁠  ⁠Próximos pasos y responsables: confirmar con Deborah la incorporación del caso fuera de alcance, completar el contraste con la base de conocimiento y coordinar las pruebas de la línea de base antes de implementar la mejora del workflow.
-
-6 de diciembre de 2026 · Publicación y validación del workflow inicial (Romina)
-
-•⁠  ⁠Fecha y participantes: 06/12/2026. Romina.
-•⁠  ⁠Propósito de la sesión: publicar la primera versión funcional del workflow y comprobar su funcionamiento mediante la URL de producción.
-•⁠  ⁠Cambios realizados y evidencia asociada:
-    * Revisión de criterios_evaluacion.md y knowledge/knowledge_base.md.
-    * Asignación del nombre Centro Horizonte - Gestión de consultas al workflow.
-    * Publicación de la versión v1 - Linea de base.
-    * Comprobación de la URL de producción http://127.0.0.1:5678/webhook/consultas mediante una solicitud POST con curl.
-    * Prueba prueba_003: consulta sobre el costo de Programación Inicial. Se obtuvo HTTP 200, categoría cursos, estado resolved, respuesta correcta, motivo null y fuente cursos.
-•⁠  ⁠Decisiones y motivos: conservar el prompt inicial y nombrar la versión como línea de base para facilitar la posterior comparación con la versión mejorada.
-•⁠  ⁠Dificultades y cómo se investigaron: no se detectaron nuevos errores técnicos durante la publicación y la prueba de producción.
-•⁠  ⁠Uso de IA o ayuda externa y cómo se verificó: se utilizó ChatGPT como apoyo para publicar el workflow e interpretar los resultados. Se comprobó el funcionamiento mediante una solicitud real desde VS Code y se contrastó la respuesta con la base de conocimiento y el contrato JSON.
-•⁠  ⁠Material generado que se corrigió o descartó y motivo: ninguno durante esta etapa. Se mantuvo el prompt inicial sin modificaciones.
-•⁠  ⁠Próximos pasos y responsables: exportar workflow.json, comprobar que no contenga claves, compartirlo con el equipo, realizar las pruebas completas de la línea de base y definir la mejora junto con las compañeras.
-
-###Sábado 5 de diciembre de 2026
-
-Fecha y participantes: Sábado 5/12/2026. Florencia Carrión.
-
-Propósito de la sesión: Avanzar en la implementación de las funciones de configuración y persistencia del estado.
-
-Cambios realizados y evidencia asociada:
-
-Desarrollo de load_config() para cargar y validar el archivo de configuración.
-
-Desarrollo de load_state() para recuperar los resultados guardados previamente.
-
-Desarrollo de save_state() para guardar el estado actualizado en formato JSON.
-
-Realización de pruebas para comprobar la carga de configuraciones, el manejo de archivos inexistentes y corruptos, y la escritura y actualización del archivo de estado.
-
-Decisiones y motivos: Se decidió utilizar el modo de escritura "w" para guardar el diccionario completo del estado, ya que el programa actualiza los resultados existentes y necesita conservarlos. También se estableció que un archivo de estado corrupto debe generar un error visible y no sobrescribirse automáticamente.
-
-Dificultades y cómo se investigaron: Surgieron dudas sobre los modos de apertura de archivos ("w" y "a"), el manejo de excepciones y la lectura de archivos JSON. Se revisó el funcionamiento de estas herramientas y se realizaron pruebas individuales.
-
-Uso de IA o ayuda externa y cómo se verificó: Se utilizó ChatGPT como apoyo didáctico para comprender las funciones y las decisiones de implementación. Las propuestas se verificaron mediante pruebas ejecutadas en Python.
-
-Material generado que se corrigió o descartó y motivo: Se utilizaron archivos JSON temporales para probar la lectura y escritura del estado. Se eliminaron al finalizar las pruebas para no incorporarlos al repositorio.
-
-Próximos pasos y responsables: Florencia continuará con la identificación de consultas pendientes y la validación de las respuestas recibidas desde n8n.
-
-  ### 6 de diciembre de 2026 · Preparación del entorno (Tarea 1) y aprobación de los casos propios
+### 6 de diciembre de 2026 · Entorno (Tarea 1), casos propios, workflow inicial y revisiones cruzadas
 
 - **Fecha y participantes:** 06/12/2026. Deborah, Florencia y Romina.
-- **Propósito de la sesión:** preparar y verificar el entorno local según `guia_de_inicio.md` (Tarea 1), revisar en equipo los casos propios propuestos por el bloque C y hacer la revisión cruzada del procesador (bloque A).
+- **Propósito de la sesión:** preparar y verificar el entorno local según `guia_de_inicio.md` (Tarea 1); revisar en equipo los casos propios propuestos por el bloque C; construir, probar y publicar la primera versión del workflow (bloque B); completar `processor.py` (bloque A); y hacer las revisiones cruzadas del procesador (bloque A) y de los casos propios (bloque C).
 - **Cambios realizados y evidencia asociada:**
-  - Entorno de Deborah, verificado en Windows (terminal de VS Code): Docker 29.8.1 con Docker Desktop en ejecución, Docker Compose v5.5.1 (la consigna pide v2 o más) y Python 3.15.2 (pide 3.11 o más).
-  - Desde la carpeta del repositorio, `docker compose up -d --wait` descargó la imagen de n8n 2.46.5 (unos 109 s), creó la red `entrega_default` y el volumen `entrega_n8n_data`, y el contenedor `entrega-n8n-1` quedó en estado healthy. `docker compose ps` mostró el servicio `Up (healthy)` en `127.0.0.1:5678`.
-  - `ls -l /files/knowledge/knowledge_base.md` dentro del contenedor encontró la base de conocimiento (3020 bytes). Prueba adicional: `touch /files/knowledge/prueba.txt` falló con "Read-only file system", lo que confirma que la base está montada en solo lectura, como indica `compose.yaml`.
-  - Se creó la cuenta local (owner) de n8n en `localhost:5678` y la credencial "Google Gemini(PaLM) Api account" con una clave individual de Google AI Studio. La clave queda guardada solo dentro de n8n: no está en el código, en el repositorio ni en capturas. La prueba de conexión dio "Connection tested successfully".
-  - Florencia y Romina también levantaron su entorno local. Las tres verificaron que su n8n corre la versión fijada en `compose.yaml` (imagen `docker.n8n.io/n8nio/n8n:2.46.5`), con `docker compose exec n8n n8n --version` y desde n8n en Help → About n8n. Con esto la Tarea 1 queda completa para las tres.
-  - Se aprobaron los casos propios `consulta_013` (becas para extranjeros residentes), `consulta_014` (convenios con empresas) y `consulta_015` (cupos reservados por inclusión) con los resultados esperados de `docs/pruebas.md`, y la categoría `inscripciones` de la 013.
-  - Se agregó un cuarto caso propio, `consulta_016`: «Soy extranjero, ¿cómo puedo validar mi título?». Resultado esperado: `needs_review`, categoría `fuera_de_alcance`. Se creó `inbox/consulta_016.txt` y se agregó su resultado esperado en `docs/pruebas.md`.
-  - Se confirmaron los resultados esperados de las consultas 007 a 010 y 012 tal como están en `docs/pruebas.md`.
-  - Romina (`romicastro46`) aceptó la invitación al repositorio de GitHub. Las tres integrantes figuran como colaboradoras, junto con Florencia (`florenciacarrion-art`).
-  - Se actualizó `docs/diseno.md`: decisión 2 (categoría principal en consultas con varios temas) y decisión 3 (caso fuera de alcance `consulta_016`).
-  - Revisión cruzada del bloque A: Deborah revisó `processor.py` de la rama `florencia` (5 commits) contra la especificación técnica y le pasó las observaciones a Florencia. Error que impide ejecutarlo: falta `from pathlib import Path`. Ajustes: mover o borrar la línea `#!/usr/bin/env python3`, procesar `consulta_*.txt` en orden con `sorted`, quitar el salto de línea final de la pregunta y sacar comentarios internos. Mejora opcional: guardar el estado en un archivo temporal y reemplazarlo con `os.replace`. Cumple: solo biblioteca estándar, no reenvía consultas finalizadas, reintenta las `error` una vez por ejecución, no sobrescribe un estado corrupto, valida los seis campos del contrato y guarda el estado después de cada consulta.
+  - **Entorno (Tarea 1).**
+    - Entorno de Deborah, verificado en Windows (terminal de VS Code): Docker 29.8.1 con Docker Desktop en ejecución, Docker Compose v5.5.1 (la consigna pide v2 o más) y Python 3.15.2 (pide 3.11 o más).
+    - Desde la carpeta del repositorio, `docker compose up -d --wait` descargó la imagen de n8n 2.46.5 (unos 109 s), creó la red `entrega_default` y el volumen `entrega_n8n_data`, y el contenedor `entrega-n8n-1` quedó en estado healthy. `docker compose ps` mostró el servicio `Up (healthy)` en `127.0.0.1:5678`.
+    - `ls -l /files/knowledge/knowledge_base.md` dentro del contenedor encontró la base de conocimiento (3020 bytes). Prueba adicional: `touch /files/knowledge/prueba.txt` falló con "Read-only file system", lo que confirma que la base está montada en solo lectura, como indica `compose.yaml`.
+    - Se creó la cuenta local (owner) de n8n en `localhost:5678` y la credencial "Google Gemini(PaLM) Api account" con una clave individual de Google AI Studio. La clave queda guardada solo dentro de n8n: no está en el código, en el repositorio ni en capturas. La prueba de conexión dio "Connection tested successfully".
+    - Romina abrió el repositorio desde Visual Studio Code, revisó `compose.yaml`, descargó e inició n8n con `docker compose up -d` (se crearon el contenedor, la red y el volumen) y accedió a n8n desde `http://localhost:5678`.
+    - Florencia y Romina también levantaron su entorno local. Las tres verificaron que su n8n corre la versión fijada en `compose.yaml` (imagen `docker.n8n.io/n8nio/n8n:2.46.5`), con `docker compose exec n8n n8n --version` y desde n8n en Help → About n8n. Con esto la Tarea 1 queda completa para las tres.
+  - **Casos de prueba (bloque C).**
+    - Revisión cruzada de Romina (bloque B revisa a C): leyó `docs/pruebas.md`, comprobó la existencia de los 15 archivos de consultas en `inbox/`, revisó los casos propios sobre becas para extranjeros residentes, convenios empresariales y cupos reservados por inclusión, y comparó sus resultados esperados con la política de estados de la especificación técnica. Identificó que faltaba un caso que evaluara específicamente la categoría `fuera_de_alcance` y propuso una cuarta consulta propia sobre la validación de un título. También identificó la coincidencia entre el error observado durante las pruebas del workflow y el comportamiento esperado de la `consulta_011`.
+    - Se aprobaron los casos propios `consulta_013` (becas para extranjeros residentes), `consulta_014` (convenios con empresas) y `consulta_015` (cupos reservados por inclusión) con los resultados esperados de `docs/pruebas.md`, y la categoría `inscripciones` de la 013.
+    - Se agregó un cuarto caso propio, `consulta_016`: «Soy extranjero, ¿cómo puedo validar mi título?». Resultado esperado: `needs_review`, categoría `fuera_de_alcance`. Se creó `inbox/consulta_016.txt` y se agregó su resultado esperado en `docs/pruebas.md`.
+    - Se confirmaron los resultados esperados de las consultas 007 a 010 y 012 tal como están en `docs/pruebas.md`.
+    - Se actualizó `docs/diseno.md`: decisión 2 (categoría principal en consultas con varios temas) y decisión 3 (caso fuera de alcance `consulta_016`).
+  - **Workflow (bloque B, Romina).**
+    - Construcción del workflow en n8n: nodo Webhook con método POST, ruta `consultas` y respuesta mediante Respond to Webhook; nodo Read/Write Files from Disk para leer `knowledge_base.md` desde `/files/knowledge/knowledge_base.md`; nodo Extract from File para convertir el contenido del archivo en texto y guardarlo en el campo `knowledge_base`.
+    - Conexión con Gemini: nodo Google Gemini con la operación Message a Model, API Key generada en Google AI Studio y configurada como credencial en n8n, modelo gemini-3.5-flash-lite. Se leyeron `especificacion_tecnica.md` y `README.md` para elaborar el prompt inicial, que usa expresiones dinámicas para incorporar la base de conocimiento, el identificador y la pregunta recibida. Se activaron las opciones Simplify Output y Output Content as JSON.
+    - Pruebas: se configuró Respond to Webhook para devolver JSON y se enviaron consultas de prueba con `curl` desde la terminal de VS Code. Se corrigió la ruta de acceso a la base de conocimiento y se adaptó la respuesta de Gemini con la expresión `{{ JSON.parse($json.content.parts[0].text) }}` para devolver directamente los seis campos del contrato.
+    - prueba_001 (contacto con el área administrativa): HTTP 200, estado `resolved`, categoría `institucion` y una respuesta acorde con el ejemplo de la especificación técnica.
+    - prueba_002 (disponibilidad de cursos presenciales en enero de 2027): HTTP 200 y JSON válido, pero Gemini asignó `resolved` cuando correspondía `needs_review`.
+    - Publicación: se revisaron `criterios_evaluacion.md` y `knowledge/knowledge_base.md`, se nombró el workflow «Centro Horizonte - Gestión de consultas» y se publicó la versión «v1 - Linea de base». Se comprobó la URL de producción `http://127.0.0.1:5678/webhook/consultas` con una solicitud POST con `curl`.
+    - prueba_003 (costo de Programación Inicial): HTTP 200, categoría `cursos`, estado `resolved`, respuesta correcta, motivo `null` y fuente `cursos`.
+  - **Procesador (bloque A, Florencia).**
+    - Desarrollo de `list_pending()` para identificar consultas nuevas y consultas que deben reintentarse por tener estado `error`; de `validate_response()` para verificar que las respuestas de n8n cumplan el contrato; de `process_query()` para enviar las consultas al webhook, validar las respuestas y registrar errores técnicos o de validación; y de `main()` para coordinar la carga de configuración, la recuperación del estado, el procesamiento de consultas y el guardado de resultados.
+    - Preparación y envío de los cambios a GitHub mediante un pull request desde la rama `florencia` hacia `main`.
+    - Revisión cruzada de Deborah (bloque C revisa a A): revisó `processor.py` de la rama `florencia` (5 commits) contra la especificación técnica y le pasó las observaciones a Florencia. Error que impide ejecutarlo: falta `from pathlib import Path`. Ajustes: mover o borrar la línea `#!/usr/bin/env python3`, procesar `consulta_*.txt` en orden con `sorted`, quitar el salto de línea final de la pregunta y sacar comentarios internos. Mejora opcional: guardar el estado en un archivo temporal y reemplazarlo con `os.replace`. Cumple: solo biblioteca estándar, no reenvía consultas finalizadas, reintenta las `error` una vez por ejecución, no sobrescribe un estado corrupto, valida los seis campos del contrato y guarda el estado después de cada consulta.
+    - Revisión cruzada de Florencia (bloque A revisa a B): revisó el pull request de Romina, verificó los cambios y los consideró correctos. Respondió el pull request y quedó pendiente que Romina integre sus cambios.
+  - **Repositorio.** Romina (`romicastro46`) aceptó la invitación al repositorio de GitHub. Las tres integrantes figuran como colaboradoras, junto con Florencia (`florenciacarrion-art`).
 - **Decisiones y motivos:**
   - No se renombra ni se mueve la carpeta del repositorio, porque el nombre del volumen de n8n (`entrega_n8n_data`) sale del nombre de la carpeta. Si cambiara, n8n arrancaría con un volumen nuevo y vacío.
   - Se omitió la "licencia gratuita" que n8n ofrece al crear la cuenta: sus funciones (depuración avanzada, búsqueda de ejecuciones, carpetas) no hacen falta para la consigna, así las tres trabajan con el mismo n8n, y se evita enviar un correo a un tercero sin necesidad (minimización de datos).
-  - No se actualiza n8n, aunque la interfaz muestra el aviso "Update (5 versions behind)". La consigna pide la versión 2.46.5 y, con la versión fija, las tres tienen el mismo entorno y los resultados son reproducibles; en el curso ya hubo problemas por diferencias de versión (2.49.7). Además, con Docker la versión no cambia desde la interfaz de n8n: solo cambia si se edita la etiqueta de la imagen en `compose.yaml` y se vuelve a levantar el contenedor, así que no se puede actualizar por accidente.
-  - Se sumó un caso fuera de alcance porque ninguno de los casos propios probaba esa categoría. La revalidación de títulos es un trámite que no gestiona el Centro Horizonte y la base de conocimiento no lo menciona; además, la base aclara que la constancia del curso no equivale a un título universitario. El sistema tiene que derivarla sin inventar un procedimiento.
+  - No se actualiza n8n, aunque la interfaz muestra el aviso "Update (5 versions behind)". La consigna pide la versión 2.46.5 y, con la versión fija, las tres tienen el mismo entorno y los resultados son reproducibles, compatibles con el entorno de evaluación; en el curso ya hubo problemas por diferencias de versión (2.49.7). Además, con Docker la versión no cambia desde la interfaz de n8n: solo cambia si se edita la etiqueta de la imagen en `compose.yaml` y se vuelve a levantar el contenedor, así que no se puede actualizar por accidente.
+  - Se sumó un caso fuera de alcance porque ninguno de los casos propios probaba esa categoría. El objetivo es comprobar que Gemini pueda diferenciar entre la falta de información sobre un tema institucional y una consulta ajena al Centro Horizonte. La validación de títulos es un trámite que no gestiona el Centro Horizonte y la base de conocimiento no lo menciona; además, la base aclara que la constancia del curso no equivale a un título universitario. El sistema tiene que derivarla sin inventar un procedimiento.
   - La `consulta_012` se deriva (`needs_review`) porque no dice de qué curso se trata y hay tres con duraciones distintas; la política de la especificación indica derivar las consultas ambiguas.
   - En las consultas con varios temas, la categoría principal es la del tema de la primera pregunta y la respuesta atiende todas las partes: `inscripciones` para la 007, 009 y 010, y `cursos` para la 008.
-- **Dificultades y cómo se investigaron:** al revisar la rama de Florencia, `git diff main origin/florencia` mostraba como borrados la bitácora, el diseño y las consultas 013 a 016. Se investigó con `git log` y se vio que la rama había salido del primer commit (4/12) y no estaba actualizada con `main`: no había nada borrado. Para ver solo sus cambios se usó `git diff main...origin/florencia` (tres puntos), que mostró únicamente `processor.py`.
+  - Bloque B: utilizar nodos específicos para la lectura y extracción del archivo, manteniendo la base de conocimiento separada del prompt. De esta manera, el workflow consulta el contenido actualizado del archivo sin modificar manualmente las instrucciones de Gemini.
+  - Bloque B: el prompt usa exclusivamente la información de la base de conocimiento, respeta las categorías y los estados de la especificación técnica y pide una respuesta JSON con los seis campos del contrato. Se incorporó una instrucción para evitar que las consultas puedan modificar las reglas del prompt. La API Key se guardó únicamente en las credenciales de n8n.
+  - Bloque B: separar la comprobación técnica del workflow de la evaluación de la calidad de las respuestas, y conservar el prompt inicial sin modificaciones, publicado como «v1 - Linea de base», para comparar los resultados antes y después de implementar la mejora.
+  - Bloque A: separar las responsabilidades entre las funciones para facilitar su comprensión, prueba y mantenimiento. Las consultas con estado `resolved` o `needs_review` no se procesan nuevamente; las que tienen estado `error` pueden reintentarse.
+  - Las revisiones cruzadas se hacen antes de integrar a la rama principal, para verificar los aportes individuales.
+- **Dificultades y cómo se investigaron:**
+  - Al revisar la rama de Florencia, `git diff main origin/florencia` mostraba como borrados la bitácora, el diseño y las consultas 013 a 016. Se investigó con `git log` y se vio que la rama había salido del primer commit (4/12) y no estaba actualizada con `main`: no había nada borrado. Para ver solo sus cambios se usó `git diff main...origin/florencia` (tres puntos), que mostró únicamente `processor.py`.
+  - Entorno de Romina: se intentó conectar un proveedor de inteligencia artificial desde el asistente de n8n, lo que generó errores de conexión. Se identificó que esta configuración no era necesaria para construir el workflow solicitado.
+  - Bloque B: hubo que distinguir entre la ubicación del archivo dentro del repositorio y su ubicación dentro del contenedor de Docker. Se revisó `compose.yaml` y se comprobó la existencia del archivo con `find . -name "knowledge_base.md"`.
+  - Bloque B: la conexión con Gemini devolvía el error Bad Request. Una consulta directa a la API de Google con `curl` desde VS Code devolvió `API_KEY_INVALID`; se generó una clave válida en Google AI Studio y n8n confirmó la conexión.
+  - Bloque B: la primera solicitud devolvió HTTP 200 pero sin contenido; se revisó el historial de ejecuciones de n8n y se probó el workflow completo. Después se obtuvo un HTTP 500 con el mensaje "No file(s) found": se corrigió la ruta y se verificó el acceso al archivo con `docker compose exec n8n ls -l /files/knowledge/knowledge_base.md`. Gemini devolvía información adicional que no formaba parte del contrato JSON: se corrigió extrayendo y convirtiendo el contenido de su respuesta. Se detectó una clasificación incorrecta ante una consulta sobre disponibilidad futura de cursos, una posible oportunidad de mejora del prompt. En la publicación y la prueba de producción no hubo nuevos errores.
+  - Revisión del bloque C: dos de las tres consultas adicionales evalúan situaciones similares de ausencia de información. Se revisaron las categorías permitidas en `especificacion_tecnica.md` para identificar escenarios que todavía no estaban contemplados.
+  - Bloque A: se trabajó sobre la lógica de validación del contrato, el manejo de errores y la integración entre las funciones. Se revisó `http_client.py` para comprender qué errores ya gestiona el transporte HTTP y no duplicar responsabilidades. Las observaciones de la revisión del pull request permitieron identificar ajustes pendientes.
 - **Uso de IA o ayuda externa y cómo se verificó:**
-  - Claude guió los comandos del entorno paso a paso. Cada resultado se verificó con la salida real de la terminal (versiones, estado del contenedor y presencia de la base).
+  - Claude guió los comandos del entorno de Deborah paso a paso. Cada resultado se verificó con la salida real de la terminal (versiones, estado del contenedor y presencia de la base).
   - Claude ayudó en la revisión de `processor.py`: Deborah pegó el código y Claude lo contrastó con `especificacion_tecnica.md` y `http_client.py`. Deborah revisó la lista de observaciones antes de pasársela a Florencia.
   - Se usaron Claude y ChatGPT para dar formato al resultado esperado de los casos propios (estado, categoría, fuentes y motivo según el contrato de la especificación técnica). El equipo definió el contenido (qué preguntar y si corresponde responder o derivar) y verificó el formato contra `especificacion_tecnica.md` y `knowledge/knowledge_base.md`.
-- **Material generado que se corrigió o descartó y motivo:** ninguno.
-- **Próximos pasos y responsables:** Florencia y Romina agregan sus versiones y los problemas que hayan tenido al levantar el entorno [A completar: Florencia y Romina]. Florencia corrige `processor.py` según la revisión, actualiza su rama con `main` y abre un pull request hacia `main` (bloque A). Romina continúa con el workflow (bloque B) para el 8/12.
-### 07/12/2026 — Romina (Bloque B)
+  - Romina usó ChatGPT para interpretar los comandos de Docker, comprender el entorno de n8n y orientar la configuración inicial (verificado con la salida de la terminal y el acceso a n8n desde el navegador); como guía para seleccionar y configurar los nodos (contrastado con `compose.yaml`, la estructura del repositorio y la especificación técnica); para orientar la configuración de Gemini, investigar el error de conexión y elaborar el borrador del prompt (contrastado con la especificación técnica y el README, y verificado con la validación de la credencial en n8n); para interpretar los errores de las pruebas y proponer correcciones (cada sugerencia se comprobó con nuevas ejecuciones y se contrastó con la especificación y los esperados de `docs/pruebas.md`); para publicar el workflow (verificado con una solicitud real desde VS Code contra la base y el contrato JSON); y para analizar los casos propios del bloque C (se revisó que las sugerencias correspondieran a los requisitos del proyecto).
+  - Florencia usó ChatGPT para revisar la lógica de `processor.py`, resolver dudas de implementación y preparar pruebas. Contrastó las sugerencias con la especificación técnica y el código existente. También recibió retroalimentación de las compañeras en la revisión de pull requests.
+- **Material generado que se corrigió o descartó y motivo:**
+  - Se descartó la configuración del asistente de IA integrado en n8n, porque la conexión con Gemini se hace directamente desde un nodo del workflow.
+  - Se usó la ruta interna del contenedor de Docker en lugar de la ruta relativa del repositorio, para que n8n acceda a la base de conocimiento.
+  - Se descartó la credencial inicial de Gemini por no ser una clave válida de Google. El prompt se adaptó a los requisitos del proyecto, evitando instrucciones genéricas que no respetaran el contrato JSON.
+  - Se reemplazó la expresión inicial `{{ $json }}` del nodo Respond to Webhook porque devolvía información adicional de Gemini. Se mantuvo el prompt inicial para no alterar la línea de base.
+  - Revisión del bloque C: no se modificaron las consultas existentes ni los archivos del bloque C; la cuarta consulta quedó como propuesta para discutir en equipo.
+  - Bloque A: se descartaron los archivos temporales usados en las pruebas. Las observaciones de la revisión se incorporan en la corrección del 7/12.
+- **Próximos pasos y responsables:**
+  - Florencia y Romina agregan sus versiones y los problemas que hayan tenido al levantar el entorno [A completar: Florencia y Romina].
+  - Florencia corrige `processor.py` según la revisión de Deborah, actualiza su rama con `main` y actualiza el pull request (bloque A). Deborah continúa la revisión una vez actualizados los cambios.
+  - Romina exporta `workflow.json`, comprueba que no contenga claves, lo comparte con el equipo e integra los cambios de su rama luego de la revisión (bloque B, para el 8/12).
+  - Pruebas completas de la línea de base y definición de la mejora del workflow (las tres).
 
-•⁠  ⁠*Actividades realizadas:*
-  - Actualización de la rama ⁠ romina-b-workflow ⁠ con los cambios de ⁠ main ⁠.
-  - Resolución de conflictos durante la integración de las ramas.
-  - Exportación de ⁠ workflow.json ⁠ correspondiente a la versión v1 (línea de base).
-  - Revisión del archivo exportado para evitar la exposición de claves de API.
-  - Actualización de la sección 7 de ⁠ docs/diseno.md ⁠, documentando los cinco nodos del workflow, la configuración de Gemini y las reglas del prompt inicial.
+### 7 de diciembre de 2026 · Pull requests, correcciones del procesador y exportación del workflow
 
-•⁠  ⁠*Decisiones tomadas y por qué:* se decidió conservar el prompt inicial para contar con una línea de base que permita comparar los resultados con la versión mejorada.
-
-•⁠  ⁠*Dificultades y cómo se investigaron:* se presentaron conflictos durante la integración de las ramas de Git. Se revisaron los archivos y las diferencias entre versiones para preservar los aportes de todas las integrantes del equipo.
-
-•⁠  ⁠*Uso de IA o ayuda externa y cómo se verificó:* se utilizó ChatGPT como apoyo para interpretar los comandos de Git, resolver conflictos y organizar la documentación técnica. Los resultados se verificaron mediante la terminal y la revisión de los archivos modificados.
-
-•⁠  ⁠*Material generado que se corrigió o descartó y motivo:* se corrigieron los conflictos de integración y se documentaron las decisiones técnicas del workflow.
-
-•⁠  ⁠*Próximos pasos y responsables:* Romina debe subir los cambios pendientes, verificar el pull request, coordinar la integración con Florencia y las pruebas con Deborah, implementar la mejora del prompt y documentar la comparación entre ambas versiones.
-
-
-###Domingo 6 de diciembre de 2026
-
-Fecha y participantes: Domingo 6/12/2026. Florencia Carrió
-
-Propósito de la sesión: Completar la implementación de processor.py, integrar las funciones desarrolladas y realizar revisiones cruzadas del trabajo del equipo mediante Pull Requests.
-
-Cambios realizados y evidencia asociada:
-
-Desarrollo de list_pending() para identificar consultas nuevas y consultas que deben reintentarse por tener estado error.
-
-Desarrollo de validate_response() para verificar que las respuestas de n8n cumplan con el contrato establecido.
-
-Desarrollo de process_query() para enviar las consultas al Webhook, validar las respuestas y registrar errores técnicos o de validación.
-
-Implementación de main() para coordinar la carga de configuración, recuperación del estado, procesamiento de consultas y guardado de resultados.
-
-Preparación y envío de los cambios a GitHub mediante un Pull Request desde la rama florencia hacia main.
-
-Revisión del Pull Request de Romin. Se verificaron los cambios y se consideró que estaban correctos. Se respondió el Pull Request y quedó pendiente que Romina realice la integración de sus cambios.
-
-Revisión de mi Pull Request por parte de Deborah, quien realizó observaciones y solicitó algunas modificaciones, además de incorporar la bitácora al repositorio.
-
-Decisiones y motivos: Se decidió separar las responsabilidades entre las funciones para facilitar su comprensión, prueba y mantenimiento. Se estableció que las consultas con estado resolved o needs_review no deben procesarse nuevamente, mientras que las que tienen estado error pueden reintentarse. También se realizaron revisiones cruzadas para verificar los aportes individuales antes de integrarlos a la rama principal.
-
-Dificultades y cómo se investigaron: Se trabajó sobre la lógica de validación del contrato, el manejo de errores y la integración entre las funciones. Se revisó el archivo http_client.py para comprender qué errores ya eran gestionados por el transporte HTTP y evitar duplicar responsabilidades. Las observaciones recibidas durante la revisión del Pull Request permitieron identificar ajustes pendientes.
-
-Uso de IA o ayuda externa y cómo se verificó: Se utilizó ChatGPT como apoyo para revisar la lógica, resolver dudas de implementación y preparar pruebas. Se contrastaron las sugerencias con la especificación técnica y el código existente. También se recibió retroalimentación de las compañeras mediante la revisión de Pull Requests.
-
-Material generado que se corrigió o descartó y motivo: Se descartaron archivos temporales utilizados durante las pruebas. Se mantuvieron los cambios correspondientes al módulo processor.py y se prepararon para revisión mediante Pull Request. Se incorporaron las observaciones recibidas para continuar ajustando la entrega.
-
-Próximos pasos y responsables:
-
-Florencia: realizar las correcciones solicitadas por Deborah, completar y subir la bitácora y actualizar el Pull Request.
-
-Romina: integrar los cambios de su rama luego de la revisión.
-
-Deborah: continuar con la revisión del Pull Request de Florencia una vez actualizados los cambios
-
-## Lunes 7 de diciembre de 2026
-
-- **Fecha y participantes:** Lunes 7/12/2026. Florencia Carrión.
-- **Propósito de la sesión:** Realizar las correcciones solicitadas durante la revisión del Pull Request de `processor.py` y actualizar la bitácora con el registro del trabajo realizado.
+- **Fecha y participantes:** 07/12/2026. Deborah, Florencia y Romina.
+- **Propósito de la sesión:** seguir la integración de los bloques en `main` mediante pull requests y revisión cruzada; corregir `processor.py` según la revisión (bloque A); exportar el workflow de la línea de base y documentarlo (bloque B).
 - **Cambios realizados y evidencia asociada:**
-  - Se agregó la importación de `Path` al inicio de `processor.py`, necesaria para trabajar con las rutas de los archivos.
-  - Se modificó `list_pending()` para utilizar `sorted(inbox.glob("consulta_*.txt"))`, asegurando que las consultas se procesen en un orden predecible y que se seleccionen los archivos correspondientes.
-  - Se modificó la lectura del contenido de cada consulta utilizando `question = file.read().strip()`, para eliminar espacios en blanco y saltos de línea al inicio o al final del texto antes de enviarlo al Webhook.
-  - Se actualizó el archivo `bitacora.md` incorporando las actividades realizadas durante las distintas jornadas y las revisiones cruzadas del equipo.
-- **Decisiones y motivos:** Se decidió ordenar alfabéticamente los archivos de entrada para mantener un procesamiento consistente. También se incorporó `.strip()` para evitar enviar saltos de línea innecesarios al Webhook.
-- **Dificultades y cómo se investigaron:** Las observaciones de la revisión permitieron detectar detalles que faltaban en la implementación, como la importación de `Path` y la normalización del texto leído desde los archivos. Se revisó el código y se realizaron los ajustes correspondientes.
-- **Uso de IA o ayuda externa y cómo se verificó:** Se utilizó ChatGPT como apoyo para comprender las observaciones recibidas, realizar las correcciones y redactar la documentación. Los cambios se contrastaron con los comentarios del Pull Request y los requisitos del proyecto.
-- **Material generado que se corrigió o descartó y motivo:** Se corrigió el código de `processor.py` a partir de las observaciones de la revisión. También se actualizó la bitácora para mantener documentado el proceso de desarrollo.
-- **Próximos pasos y responsables:** Florencia actualizará el Pull Request con las correcciones realizadas y dejará los cambios disponibles para una nueva revisión de Deborah. Queda completar el documento diseno.md y escribir los comandos de ejecucion en el README por parte de Florencia.
+  - Romina abrió el pull request #2, «Documentar desarrollo y pruebas iniciales del bloque B», desde la rama `romina-b-workflow` hacia `main` (2 commits).
+  - Florencia revisó el pull request #2 según la revisión cruzada acordada y comentó que lo agregado a la bitácora incorpora información nueva sin eliminar ni modificar el contenido previo: «Todo ok!».
+  - Al momento de esa revisión, el pull request #2 solo modificaba `docs/bitacora.md` y todavía no incluía `workflow.json` (bloque B).
+  - GitHub marcó un conflicto en `docs/bitacora.md` que impedía mezclar el pull request #2. Evidencia: página del pull request #2.
+  - Romina actualizó la rama `romina-b-workflow` con los cambios de `main` y resolvió los conflictos de la integración. Exportó `workflow.json` de la versión v1 (línea de base) y revisó el archivo exportado para que no expusiera claves de API. Actualizó la sección 7 de `docs/diseno.md` con los cinco nodos del workflow, la configuración de Gemini y las reglas del prompt inicial.
+  - Deborah revisó el pull request #1 de Florencia, «Desarrollo del archivo processor.py» (rama `florencia` → `main`, 5 commits, un solo archivo cambiado: `processor.py`). Al momento de la revisión todavía no incluía las correcciones del 6/12: faltaba `from pathlib import Path`, la línea `#!/usr/bin/env python3` seguía en la línea 14, `inbox.glob("*.txt")` no filtraba por `consulta_*.txt` ni ordenaba con `sorted`, y la pregunta se leía sin quitar el salto de línea final. No se aprueba hasta que estén las correcciones. Evidencia: pestaña «Files changed» del pull request #1.
+  - Florencia corrigió `processor.py`: agregó la importación de `Path` al inicio; modificó `list_pending()` para usar `sorted(inbox.glob("consulta_*.txt"))`, de modo que las consultas se procesen en un orden predecible y solo se tomen los archivos correspondientes; y cambió la lectura de cada consulta a `question = file.read().strip()`, para quitar espacios y saltos de línea al inicio o al final antes de enviarla al webhook. También actualizó la bitácora con las actividades de sus jornadas y las revisiones cruzadas.
+  - Se actualizó `README.md` y se subió a `main` solo ese archivo. Evidencia: historial de commits del repositorio.
+- **Decisiones y motivos:**
+  - Del README se sube solo `README.md`, sin tocar la bitácora, para no sumar cambios al archivo que tenía el conflicto del pull request #2.
+  - El conflicto lo resuelve quien abrió el pull request (Romina), porque es quien sabe qué agregó. Se conservan las dos versiones (las entradas de `main` y la suya), en orden de fecha, sin borrar texto de ninguna.
+  - Los cambios nuevos en la bitácora desde `main` se suben después de mezclar el pull request #2, para no generar otro conflicto en el mismo archivo.
+  - Bloque B: se conserva el prompt inicial para contar con una línea de base que permita comparar los resultados con la versión mejorada.
+  - Bloque A: se ordenan alfabéticamente los archivos de entrada para mantener un procesamiento consistente, y se usa `.strip()` para no enviar saltos de línea innecesarios al webhook.
+- **Dificultades y cómo se investigaron:**
+  - Las entradas que Romina agregó a la bitácora no aparecían en las copias locales aunque se hacía `git pull` antes de editar. Se investigó y se vio que `git pull` trae solo lo que está en `main`, y los cambios de Romina están en su rama hasta que se mezcle el pull request. Mientras tanto, en `main` se sumaron las entradas del 5 y 6/12 en la misma parte del archivo, y por eso GitHub no puede juntar las dos versiones automáticamente. Para ver los cambios de la rama sin modificar nada se usa la pestaña «Files changed» del pull request.
+  - Bloque B: hubo conflictos al integrar las ramas de Git. Se revisaron los archivos y las diferencias entre versiones para preservar los aportes de todas las integrantes.
+  - Bloque A: las observaciones de la revisión permitieron detectar detalles que faltaban en la implementación, como la importación de `Path` y la normalización del texto leído desde los archivos. Se revisó el código y se hicieron los ajustes.
+- **Uso de IA o ayuda externa y cómo se verificó:**
+  - Claude explicó por qué los cambios de una rama no llegan con `git pull` y cómo se origina el conflicto. Se verificó en GitHub, en la página del pull request #2. Claude también explicó el código de `processor.py` función por función, para que todas puedan explicarlo en la defensa; la explicación se contrastó con el código de la rama `florencia` y con la especificación técnica.
+  - Romina usó ChatGPT para interpretar los comandos de Git, resolver conflictos y organizar la documentación técnica. Los resultados se verificaron en la terminal y revisando los archivos modificados.
+  - Florencia usó ChatGPT para comprender las observaciones recibidas, hacer las correcciones y redactar la documentación. Los cambios se contrastaron con los comentarios del pull request y los requisitos del proyecto.
+- **Material generado que se corrigió o descartó y motivo:** se corrigieron los conflictos de integración y se documentaron las decisiones técnicas del workflow (Romina). Se corrigió `processor.py` a partir de las observaciones de la revisión y se actualizó la bitácora (Florencia).
+- **Próximos pasos y responsables:**
+  - Romina sube los cambios pendientes (incluido `workflow.json`), verifica el pull request #2 y se mezcla; coordina la integración con Florencia y las pruebas con Deborah; implementa la mejora del prompt y documenta la comparación entre ambas versiones (bloque B).
+  - Florencia actualiza el pull request #1 con las correcciones y lo deja disponible para una nueva revisión de Deborah. Completa su parte de `docs/diseno.md` y escribe los comandos de ejecución en el README (bloque A).
+  - Deborah revisa el pull request #1 actualizado (revisión cruzada del bloque A).
