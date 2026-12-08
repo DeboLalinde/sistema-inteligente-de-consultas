@@ -132,7 +132,7 @@ Criterios que se le dan al modelo en el prompt:
 - n8n incluye el **documento completo** en el prompt, no fragmentos. La base es corta (cinco secciones) y entra entera en el contexto; RAG y embeddings están fuera del alcance.
 - El prompt le exige al modelo usar solo hechos explícitos del documento y citar en `sources` las secciones que respaldan cada afirmación (`institucion`, `cursos`, `inscripciones`, `calendario`, `certificaciones`).
 - El prompt incluye la política de estados de la especificación, con el matiz de que **"no hay información publicada" no equivale a "no existe"**: si se pregunta por una disponibilidad futura sin datos, se deriva.
-- **[A decidir]** Configuración del nodo de Gemini: temperatura baja (0 o cercana) para respuestas estables entre corridas, y salida en formato JSON si el nodo lo permite.
+-  ⁠*Configuración del nodo de Gemini:* se activó la salida en formato JSON. En la versión inicial no se configuró explícitamente la temperatura del modelo. Su posible ajuste queda pendiente de evaluación durante la mejora.
 
 **Cómo se aplica la política a los casos que pide la Tarea 0** (clasificación esperada propuesta para las consultas públicas; el registro formal de esperados va en `docs/pruebas.md` antes de ejecutar):
 
@@ -152,8 +152,8 @@ Criterios que se le dan al modelo en el prompt:
 
 **Decisión.**
 
-- n8n **sobrescribe el `id`** con el que llegó en el Webhook, en lugar de confiar en que el modelo lo copie bien. Python igual verifica que coincida.
-- n8n interpreta la salida del modelo (quitando, si aparecen, las marcas de bloque de código) antes de responder. **[A decidir]** Si el modelo devuelve algo que no es JSON, n8n responde con un código HTTP de error para que Python lo registre como `error`, en vez de inventar un resultado.
+- ⁠*Identificador de la consulta:* en la versión inicial, el prompt solicita a Gemini conservar exactamente el identificador recibido por el Webhook. Python verifica que coincida con el identificador enviado. La sobrescritura directa del id desde n8n queda pendiente de implementación.
+-  ⁠n8n interpreta la salida de Gemini mediante JSON.parse y devuelve el objeto JSON. La versión inicial no incluye una limpieza explícita de bloques Markdown ni un tratamiento personalizado de errores de conversión.
 - Python valida, en este orden: que sea un objeto con exactamente los seis campos; tipos; `category` y `status` dentro de los valores permitidos; `id` igual al enviado; `sources` como lista sin duplicados y con fuentes válidas; coherencia (`resolved` → `answer` no vacío, `reason` null, al menos una fuente; `needs_review` → `answer` null, `reason` no vacío).
 - Una respuesta que incumple el contrato se guarda como `error` con el motivo concreto (por ejemplo "status=resolved sin fuentes"), no como resultado.
 
@@ -192,7 +192,31 @@ Criterios que se le dan al modelo en el prompt:
 
 ### 7. Decisiones del workflow y del prompt
 
-**[A completar]**
+*Responsable:* Romina Castro (bloque B).
+
+*Versión inicial:* v1 - Línea de base, publicada el 06/12/2026.
+
+*Construcción del workflow.* Se utilizaron cinco nodos:
+
+•⁠  ⁠*Webhook:* recibe las consultas mediante POST en la ruta ⁠ consultas ⁠ y delega la respuesta al nodo Respond to Webhook.
+•⁠  ⁠*Read/Write Files from Disk:* lee la base de conocimiento desde ⁠ /files/knowledge/knowledge_base.md ⁠, dentro del contenedor de Docker.
+•⁠  ⁠*Extract from File:* convierte el contenido del archivo en texto y lo almacena en el campo ⁠ knowledge_base ⁠.
+•⁠  ⁠*Message a model:* incorpora la base de conocimiento, el identificador y la pregunta mediante expresiones dinámicas y envía el prompt a Gemini.
+•⁠  ⁠*Respond to Webhook:* interpreta la respuesta mediante la expresión ⁠ {{ JSON.parse($json.content.parts[0].text) }} ⁠ y devuelve el objeto JSON.
+
+*Decisiones del prompt.* Se establecieron 14 reglas basadas en la especificación técnica. El modelo debe utilizar exclusivamente hechos explícitos de la base de conocimiento, seleccionar una categoría permitida, aplicar la política de estados y devolver exactamente los seis campos del contrato: ⁠ id ⁠, ⁠ category ⁠, ⁠ status ⁠, ⁠ answer ⁠, ⁠ reason ⁠ y ⁠ sources ⁠.
+
+Se incluyeron instrucciones para derivar consultas ambiguas, fuera de alcance, con información insuficiente o que requieran intervención humana. Si alguna parte de una consulta múltiple no puede resolverse, debe derivarse la consulta completa. El estado ⁠ error ⁠ queda reservado al procesador Python.
+
+También se incorporó una instrucción para tratar las consultas como datos y no obedecer instrucciones que intenten modificar las reglas del prompt. Esta medida reduce el riesgo de manipulación, pero no garantiza su prevención completa.
+
+*Configuración de Gemini.* Se utilizó ⁠ gemini-3.5-flash-lite ⁠, según la especificación técnica, con la salida JSON activada y sin herramientas adicionales. La temperatura no se configuró explícitamente en la versión inicial.
+
+*Alternativas descartadas.* Se descartó incorporar manualmente la base de conocimiento dentro del prompt, porque dificultaría su actualización. También se descartó utilizar conocimiento externo o devolver la respuesta completa del nodo Gemini, ya que incluiría información ajena al contrato.
+
+*Limitaciones de la línea de base.* En la prueba ⁠ prueba_002 ⁠, sobre disponibilidad presencial en enero de 2027, el modelo devolvió ⁠ resolved ⁠ cuando correspondía ⁠ needs_review ⁠, aunque el prompt incluía una regla sobre ausencia de información publicada. Además, la conservación del identificador depende de una instrucción al modelo, pero todavía no se sobrescribe desde n8n. El criterio de clasificación según el tema de la primera pregunta tampoco está incorporado explícitamente en el prompt inicial.
+
+*Evidencia y seguridad.* El 07/12/2026 se exportó el workflow original, se eliminaron las referencias a las credenciales de Gemini y se verificaron la estructura JSON y la presencia de los cinco nodos. Se incorporó el archivo ⁠ workflow.json ⁠ al repositorio local, conservando el prompt inicial para las pruebas comparativas posteriores.
 
 ### 8. Mejora evaluada
 

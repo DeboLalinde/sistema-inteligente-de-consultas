@@ -284,3 +284,21 @@ Tabla resumen de las herramientas de IA usadas en el proyecto. El detalle de cad
   - Se usaron Claude y ChatGPT para dar formato al resultado esperado de los casos propios (estado, categoría, fuentes y motivo según el contrato de la especificación técnica). El equipo definió el contenido (qué preguntar y si corresponde responder o derivar) y verificó el formato contra `especificacion_tecnica.md` y `knowledge/knowledge_base.md`.
 - **Material generado que se corrigió o descartó y motivo:** ninguno.
 - **Próximos pasos y responsables:** Florencia y Romina agregan sus versiones y los problemas que hayan tenido al levantar el entorno [A completar: Florencia y Romina]. Florencia corrige `processor.py` según la revisión, actualiza su rama con `main` y abre un pull request hacia `main` (bloque A). Romina continúa con el workflow (bloque B) para el 8/12.
+### 07/12/2026 — Romina (Bloque B)
+
+•⁠  ⁠*Actividades realizadas:*
+  - Actualización de la rama ⁠ romina-b-workflow ⁠ con los cambios de ⁠ main ⁠.
+  - Resolución de conflictos durante la integración de las ramas.
+  - Exportación de ⁠ workflow.json ⁠ correspondiente a la versión v1 (línea de base).
+  - Revisión del archivo exportado para evitar la exposición de claves de API.
+  - Actualización de la sección 7 de ⁠ docs/diseno.md ⁠, documentando los cinco nodos del workflow, la configuración de Gemini y las reglas del prompt inicial.
+
+•⁠  ⁠*Decisiones tomadas y por qué:* se decidió conservar el prompt inicial para contar con una línea de base que permita comparar los resultados con la versión mejorada.
+
+•⁠  ⁠*Dificultades y cómo se investigaron:* se presentaron conflictos durante la integración de las ramas de Git. Se revisaron los archivos y las diferencias entre versiones para preservar los aportes de todas las integrantes del equipo.
+
+•⁠  ⁠*Uso de IA o ayuda externa y cómo se verificó:* se utilizó ChatGPT como apoyo para interpretar los comandos de Git, resolver conflictos y organizar la documentación técnica. Los resultados se verificaron mediante la terminal y la revisión de los archivos modificados.
+
+•⁠  ⁠*Material generado que se corrigió o descartó y motivo:* se corrigieron los conflictos de integración y se documentaron las decisiones técnicas del workflow.
+
+•⁠  ⁠*Próximos pasos y responsables:* Romina debe subir los cambios pendientes, verificar el pull request, coordinar la integración con Florencia y las pruebas con Deborah, implementar la mejora del prompt y documentar la comparación entre ambas versiones.
