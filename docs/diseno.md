@@ -188,6 +188,8 @@ Criterios que se le dan al modelo en el prompt:
 
 **Reintentos.** Las consultas en `error` se reintentan **una vez por ejecución**, nunca en un ciclo sin fin. No hay tope total: una consulta en `error` se vuelve a enviar cada vez que se ejecuta el programa, hasta que quede `resolved` o `needs_review`. Como el programa se ejecuta a mano, quien lo corre decide cuándo reintentar. Si el bloque B activa Retry On Fail en el nodo de Gemini, n8n reintenta además dentro de la misma ejecución. **[A decidir]** por el bloque B.
 
+**Evidencia del 8/12.** En la línea de base (19:25) la `consulta_005` quedó en `error` con «El Webhook devolvió HTTP 500», un fallo pasajero, y el programa siguió con las demás. En la segunda ejecución (19:59) fue la única consulta reenviada y pasó a `resolved`: las 15 finalizadas no generaron ninguna ejecución nueva en n8n y solo cambió la 005 en el archivo de estado. Una tercera ejecución mostró «No hay consultas pendientes.». Así quedaron comprobados el reintento de los `error` y la persistencia (detalle en `docs/pruebas.md`).
+
 **Tiempos.** n8n corta cada ejecución a los 60 segundos (`EXECUTIONS_TIMEOUT` en `compose.yaml`) y `call_n8n` espera hasta 90, así que un workflow lento llega a Python como error HTTP y no como espera infinita.
 
 **Cuota y disponibilidad de Gemini.** La capa gratuita tiene límites por minuto. La versión inicial no agrega pausa entre consultas: un error de cuota queda como `error` y se reintenta en la siguiente ejecución. El 8/12 se observó otro caso: Gemini respondió 503 (servicio saturado) y las 16 consultas quedaron en `error` con «El Webhook devolvió HTTP 500», sin que el programa se detuviera (bitácora del 8/12). No se cambia de modelo, porque la consigna fija `gemini-3.5-flash-lite`.
@@ -222,7 +224,9 @@ También se incorporó una instrucción para tratar las consultas como datos y n
 
 ### 8. Mejora evaluada
 
-**[A completar]**
+**Punto de partida.** Tras el reintento de la 005, la línea de base del 8/12 coincide en estado con lo esperado en 14 de 16 consultas. Las dos que fallan son `consulta_009` y `consulta_011`: quedaron `resolved` cuando correspondía `needs_review`, porque el sistema toma la falta de información sobre cursos presenciales en enero de 2027 como un «no». Son las candidatas para la mejora (ver la limitación de la sección 7 y el riesgo 2 de Uso responsable de IA).
+
+**[A completar]** en la Tarea 5: el cambio, el resultado antes y después con el conjunto completo y si se conserva.
 
 ## Uso responsable de IA
 
@@ -309,10 +313,11 @@ El trabajo se divide en tres bloques de carga pareja (unas 28 horas cada uno). E
 
 | Fecha | Versión | Cambio | Quién |
 |---|---|---|---|
-| 01/12/2026 | v1 borrador | Primera versión a partir de la plantilla | [A completar] |
-| 02/12/2026 | v1 borrador | Se agrega la sección Uso responsable de IA según los criterios del curso | [A completar] |
+| 01/12/2026 | v1 borrador | Primera versión a partir de la plantilla | Deborah, con ayuda de IA |
+| 02/12/2026 | v1 borrador | Se agrega la sección Uso responsable de IA según los criterios del curso | Deborah, con ayuda de IA |
 | 04/12/2026 | v1 borrador | Se cargan los responsables de cada bloque, repartidos en equipo el 3/12 | Deborah, con ayuda de IA |
 | 05/12/2026 | v1 borrador | Se agregan a la decisión 3 los casos propios `consulta_013`, `consulta_014` y `consulta_015` y el caso de tema reservado a una persona | Deborah, con ayuda de IA |
-| 06/12/2026 | v1 borrador | Se agrega a la decisión 3 el caso propio `consulta_016` como ejemplo de tema fuera de alcance, aprobado en equipo | Deborah, con ayuda de IA |
-| 06/12/2026 | v1 borrador | Se cierra en la decisión 2 la categoría de las consultas con varios temas (la de la primera pregunta), aprobada en equipo con los esperados de pruebas | Deborah, con ayuda de IA |
-| 08/12/2026 | v1 borrador | Se ajustan el recorrido y las decisiones 1, 4, 5 y 6 a `processor.py` y al workflow v1 integrados, se agrega el error 503 de Gemini y se resume `docs/ia_responsable.md` en Uso responsable de IA | Deborah, con ayuda de IA |
+| 06/12/2026 | v1 borrador | Se agrega a la decisión 3 el caso propio `consulta_016` como ejemplo de tema fuera de alcance, aprobado en equipo | Deborah, Florencia y Romina, con ayuda de IA |
+| 06/12/2026 | v1 borrador | Se cierra en la decisión 2 la categoría de las consultas con varios temas (la de la primera pregunta), aprobada en equipo con los esperados de pruebas | Deborah, Florencia y Romina, con ayuda de IA |
+| 08/12/2026 | v1 borrador | Se ajustan el recorrido y las decisiones 1, 4, 5 y 6 a `processor.py` y al workflow v1 integrados, se agrega el error 503 de Gemini y se resume `docs/ia_responsable.md` en Uso responsable de IA | Deborah, Florencia y Romina, con ayuda de IA |
+| 08/12/2026 | v1 borrador | Se agregan a la decisión 6 la evidencia del reintento de la `consulta_005` y de la persistencia, y a la sección 8 el punto de partida de la mejora (14 de 16; fallan 009 y 011) | Deborah, Florencia y Romina, con ayuda de IA |
