@@ -46,7 +46,7 @@ sequenceDiagram
     N->>K: Lee /files/knowledge/knowledge_base.md y extrae el texto
     N->>G: Prompt = política + documento completo + consulta
     G-->>N: JSON con category, status, answer, reason, sources
-    N-->>P: Respond to Webhook con el objeto del contrato (id = el recibido)
+    N-->>P: Respond to Webhook con el objeto del contrato
     Note over P: Valida el contrato. Si falla la conexión,<br/>el JSON o el contrato, registra error con motivo.
     P->>S: Guarda el resultado de esa consulta
 ```
@@ -61,9 +61,9 @@ Versión en texto del mismo recorrido:
 4. Si el texto está vacío (o solo tiene espacios), registra `error` sin llamar a n8n.
 5. Envía `{"id": ..., "question": ...}` al Webhook de producción con `call_n8n`.
 6. n8n lee la base de conocimiento, arma el prompt y llama a Gemini.
-7. n8n interpreta la respuesta del modelo, fija el `id` recibido y devuelve el objeto de seis campos.
+7. n8n interpreta la respuesta del modelo con `JSON.parse` y devuelve el objeto de seis campos. El prompt le pide a Gemini conservar el `id` recibido.
 8. Python valida el contrato. Si es válido, guarda el resultado; si no, guarda `error` con el motivo.
-9. Python escribe el archivo de estado después de cada consulta y, al final, muestra un resumen (cuántas `resolved`, `needs_review`, `error` y salteadas).
+9. Python escribe el archivo de estado después de cada consulta y muestra en la terminal una línea por consulta con su estado (por ejemplo, `Consulta consulta_001: resolved`).
 
 ### Responsabilidades de cada componente
 
@@ -92,8 +92,7 @@ Versión en texto del mismo recorrido:
   "consulta_013": {
     "id": "consulta_013",
     "status": "error",
-    "reason": "No se pudo conectar con el Webhook: ...",
-    "attempts": 1
+    "reason": "No se pudo leer la respuesta del Webhook: ..."
   }
 }
 ```
@@ -110,7 +109,7 @@ Versión en texto del mismo recorrido:
 | Un archivo de resultado por consulta | Más archivos para revisar y para mantener consistentes; la especificación pide un único JSON |
 | Mover los `.txt` procesados a otra carpeta | Cambia el inbox de entrada y complica repetir las 12 consultas para la comparación antes/después |
 
-**[A decidir]** Campos extra en el registro de `error` (por ejemplo `attempts` y la fecha del último intento). Sirven para la bitácora y para el límite de reintentos, pero no forman parte del contrato de n8n.
+- Un registro de `error` guarda solo `id`, `status` y `reason`. No se agregaron campos extra como la cantidad de intentos o la fecha del último intento: sin tope de reintentos (decisión 6) no hacen falta, y los intentos quedan visibles en la terminal y en la pestaña Executions de n8n.
 
 ### 2. Clasificación
 
@@ -132,7 +131,7 @@ Criterios que se le dan al modelo en el prompt:
 - n8n incluye el **documento completo** en el prompt, no fragmentos. La base es corta (cinco secciones) y entra entera en el contexto; RAG y embeddings están fuera del alcance.
 - El prompt le exige al modelo usar solo hechos explícitos del documento y citar en `sources` las secciones que respaldan cada afirmación (`institucion`, `cursos`, `inscripciones`, `calendario`, `certificaciones`).
 - El prompt incluye la política de estados de la especificación, con el matiz de que **"no hay información publicada" no equivale a "no existe"**: si se pregunta por una disponibilidad futura sin datos, se deriva.
--  ⁠*Configuración del nodo de Gemini:* se activó la salida en formato JSON. En la versión inicial no se configuró explícitamente la temperatura del modelo. Su posible ajuste queda pendiente de evaluación durante la mejora.
+- **Configuración del nodo de Gemini:** se activó la salida en formato JSON. En la versión inicial no se configuró explícitamente la temperatura del modelo. Su posible ajuste queda pendiente de evaluación durante la mejora.
 
 **Cómo se aplica la política a los casos que pide la Tarea 0** (clasificación esperada propuesta para las consultas públicas; el registro formal de esperados va en `docs/pruebas.md` antes de ejecutar):
 
@@ -152,8 +151,8 @@ Criterios que se le dan al modelo en el prompt:
 
 **Decisión.**
 
-- ⁠*Identificador de la consulta:* en la versión inicial, el prompt solicita a Gemini conservar exactamente el identificador recibido por el Webhook. Python verifica que coincida con el identificador enviado. La sobrescritura directa del id desde n8n queda pendiente de implementación.
--  ⁠n8n interpreta la salida de Gemini mediante JSON.parse y devuelve el objeto JSON. La versión inicial no incluye una limpieza explícita de bloques Markdown ni un tratamiento personalizado de errores de conversión.
+- **Identificador de la consulta:** en la versión inicial, el prompt solicita a Gemini conservar exactamente el identificador recibido por el Webhook. Python verifica que coincida con el identificador enviado. La sobrescritura directa del id desde n8n queda pendiente de implementación.
+- n8n interpreta la salida de Gemini mediante JSON.parse y devuelve el objeto JSON. La versión inicial no incluye una limpieza explícita de bloques Markdown ni un tratamiento personalizado de errores de conversión. Si el modelo no devuelve un JSON válido, falla la ejecución del workflow y Python recibe un error HTTP que registra como `error`, sin inventar un resultado. **[A confirmar]** con una prueba.
 - Python valida, en este orden: que sea un objeto con exactamente los seis campos; tipos; `category` y `status` dentro de los valores permitidos; `id` igual al enviado; `sources` como lista sin duplicados y con fuentes válidas; coherencia (`resolved` → `answer` no vacío, `reason` null, al menos una fuente; `needs_review` → `answer` null, `reason` no vacío).
 - Una respuesta que incumple el contrato se guarda como `error` con el motivo concreto (por ejemplo "status=resolved sin fuentes"), no como resultado.
 
@@ -166,7 +165,8 @@ Criterios que se le dan al modelo en el prompt:
 - Si `data/state.json` no existe, se empieza con un diccionario vacío.
 - Si existe pero no es JSON válido o no es un diccionario, el programa **se detiene con un mensaje visible** y no toca el archivo. No se sobrescribe ni se "repara" en silencio.
 - El estado se guarda **después de cada consulta**, para que un corte a mitad de la ejecución no pierda los resultados anteriores.
-- **[A decidir]** Escritura segura: escribir primero en un archivo temporal y reemplazar con `os.replace`, para que un corte durante la escritura no deje el JSON a medias.
+- La escritura es directa sobre `data/state.json`, sin archivo temporal. Se aceptó el riesgo de que un corte justo durante la escritura deje el JSON a medias: el archivo es chico, se escribe en un instante y, si quedara corrupto, el programa se detiene sin sobrescribirlo. Escribir primero en un archivo temporal y reemplazarlo con `os.replace` queda como mejora posible.
+- Si no se puede guardar el estado (por ejemplo, por permisos), el programa muestra el error y se detiene para no seguir enviando consultas cuyo resultado se perdería.
 - El archivo de estado es local y no se publica en la entrega. Los resultados relevantes se copian a `docs/pruebas.md`.
 
 **Alternativa considerada.** Guardar todo al final de la ejecución. Es más simple, pero un fallo a mitad pierde lo ya procesado.
@@ -175,48 +175,50 @@ Criterios que se le dan al modelo en el prompt:
 
 | Situación | Dónde se detecta | Tratamiento |
 |---|---|---|
-| Inbox vacío o sin `.txt` | Python | Termina sin enviar solicitudes e informa que no había consultas |
-| Consulta vacía | Python | `error` ("consulta vacía"), sin llamar a n8n |
+| Inbox vacío, o todas las consultas ya finalizadas | Python | Termina sin enviar solicitudes y muestra «No hay consultas pendientes.» |
+| Consulta vacía | Python | `error` («La consulta está vacía o no es un texto válido.»), sin llamar a n8n |
+| Archivo de consulta que no se puede leer | Python | `error` con el motivo; sigue con la siguiente consulta |
 | n8n caído, puerto cerrado, tiempo de espera | `call_n8n` (`WebhookError`) | `error` con el motivo del mensaje; sigue con la siguiente consulta |
-| HTTP de error (por ejemplo 404 por URL de prueba, 500 por fallo del workflow) | `call_n8n` | `error` con el código HTTP |
+| HTTP de error (por ejemplo 404 por URL de prueba, 500 por fallo del workflow o porque Gemini no responde) | `call_n8n` | `error` con el código HTTP («El Webhook devolvió HTTP 500») |
 | Respuesta que no es JSON o no es un objeto | `call_n8n` | `error` ("JSON inválido") |
 | JSON que incumple el contrato | Validación de Python | `error` con el campo o la regla que falló |
 | Archivo de estado corrupto | Python, al iniciar | Se detiene antes de enviar nada, con mensaje claro; el archivo queda intacto |
 | Configuración ausente o incompleta | Python, al iniciar | Se detiene con un mensaje que indica qué falta |
+| No se puede guardar el estado | Python | Muestra el error y se detiene |
 
-**Reintentos.** Las consultas en `error` se reintentan **una vez por ejecución**, nunca en un ciclo sin fin. **[A decidir]** Si además hay un tope total (por ejemplo, tres intentos acumulados) y qué pasa al superarlo.
+**Reintentos.** Las consultas en `error` se reintentan **una vez por ejecución**, nunca en un ciclo sin fin. No hay tope total: una consulta en `error` se vuelve a enviar cada vez que se ejecuta el programa, hasta que quede `resolved` o `needs_review`. Como el programa se ejecuta a mano, quien lo corre decide cuándo reintentar. Si el bloque B activa Retry On Fail en el nodo de Gemini, n8n reintenta además dentro de la misma ejecución. **[A decidir]** por el bloque B.
 
 **Tiempos.** n8n corta cada ejecución a los 60 segundos (`EXECUTIONS_TIMEOUT` en `compose.yaml`) y `call_n8n` espera hasta 90, así que un workflow lento llega a Python como error HTTP y no como espera infinita.
 
-**Cuota de Gemini.** La capa gratuita tiene límites por minuto. **[A decidir]** Si se agrega una pausa corta entre consultas para no recibir errores de cuota al enviar las 12 seguidas. Un error de cuota queda como `error` y se reintenta en la siguiente ejecución.
+**Cuota y disponibilidad de Gemini.** La capa gratuita tiene límites por minuto. La versión inicial no agrega pausa entre consultas: un error de cuota queda como `error` y se reintenta en la siguiente ejecución. El 8/12 se observó otro caso: Gemini respondió 503 (servicio saturado) y las 16 consultas quedaron en `error` con «El Webhook devolvió HTTP 500», sin que el programa se detuviera (bitácora del 8/12). No se cambia de modelo, porque la consigna fija `gemini-3.5-flash-lite`.
 
 ### 7. Decisiones del workflow y del prompt
 
-*Responsable:* Romina Castro (bloque B).
+**Responsable:** Romina Castro (bloque B).
 
-*Versión inicial:* v1 - Línea de base, publicada el 06/12/2026.
+**Versión inicial:** v1 - Línea de base, publicada el 06/12/2026.
 
-*Construcción del workflow.* Se utilizaron cinco nodos:
+**Construcción del workflow.** Se utilizaron cinco nodos:
 
-•⁠  ⁠*Webhook:* recibe las consultas mediante POST en la ruta ⁠ consultas ⁠ y delega la respuesta al nodo Respond to Webhook.
-•⁠  ⁠*Read/Write Files from Disk:* lee la base de conocimiento desde ⁠ /files/knowledge/knowledge_base.md ⁠, dentro del contenedor de Docker.
-•⁠  ⁠*Extract from File:* convierte el contenido del archivo en texto y lo almacena en el campo ⁠ knowledge_base ⁠.
-•⁠  ⁠*Message a model:* incorpora la base de conocimiento, el identificador y la pregunta mediante expresiones dinámicas y envía el prompt a Gemini.
-•⁠  ⁠*Respond to Webhook:* interpreta la respuesta mediante la expresión ⁠ {{ JSON.parse($json.content.parts[0].text) }} ⁠ y devuelve el objeto JSON.
+- **Webhook:** recibe las consultas mediante POST en la ruta `consultas` y delega la respuesta al nodo Respond to Webhook.
+- **Read/Write Files from Disk:** lee la base de conocimiento desde `/files/knowledge/knowledge_base.md`, dentro del contenedor de Docker.
+- **Extract from File:** convierte el contenido del archivo en texto y lo almacena en el campo `knowledge_base`.
+- **Message a model:** incorpora la base de conocimiento, el identificador y la pregunta mediante expresiones dinámicas y envía el prompt a Gemini.
+- **Respond to Webhook:** interpreta la respuesta mediante la expresión `{{ JSON.parse($json.content.parts[0].text) }}` y devuelve el objeto JSON.
 
-*Decisiones del prompt.* Se establecieron 14 reglas basadas en la especificación técnica. El modelo debe utilizar exclusivamente hechos explícitos de la base de conocimiento, seleccionar una categoría permitida, aplicar la política de estados y devolver exactamente los seis campos del contrato: ⁠ id ⁠, ⁠ category ⁠, ⁠ status ⁠, ⁠ answer ⁠, ⁠ reason ⁠ y ⁠ sources ⁠.
+**Decisiones del prompt.** Se establecieron 14 reglas basadas en la especificación técnica. El modelo debe utilizar exclusivamente hechos explícitos de la base de conocimiento, seleccionar una categoría permitida, aplicar la política de estados y devolver exactamente los seis campos del contrato: `id`, `category`, `status`, `answer`, `reason` y `sources`.
 
-Se incluyeron instrucciones para derivar consultas ambiguas, fuera de alcance, con información insuficiente o que requieran intervención humana. Si alguna parte de una consulta múltiple no puede resolverse, debe derivarse la consulta completa. El estado ⁠ error ⁠ queda reservado al procesador Python.
+Se incluyeron instrucciones para derivar consultas ambiguas, fuera de alcance, con información insuficiente o que requieran intervención humana. Si alguna parte de una consulta múltiple no puede resolverse, debe derivarse la consulta completa. El estado `error` queda reservado al procesador Python.
 
 También se incorporó una instrucción para tratar las consultas como datos y no obedecer instrucciones que intenten modificar las reglas del prompt. Esta medida reduce el riesgo de manipulación, pero no garantiza su prevención completa.
 
-*Configuración de Gemini.* Se utilizó ⁠ gemini-3.5-flash-lite ⁠, según la especificación técnica, con la salida JSON activada y sin herramientas adicionales. La temperatura no se configuró explícitamente en la versión inicial.
+**Configuración de Gemini.** Se utilizó `gemini-3.5-flash-lite`, según la especificación técnica, con la salida JSON activada y sin herramientas adicionales. La temperatura no se configuró explícitamente en la versión inicial.
 
-*Alternativas descartadas.* Se descartó incorporar manualmente la base de conocimiento dentro del prompt, porque dificultaría su actualización. También se descartó utilizar conocimiento externo o devolver la respuesta completa del nodo Gemini, ya que incluiría información ajena al contrato.
+**Alternativas descartadas.** Se descartó incorporar manualmente la base de conocimiento dentro del prompt, porque dificultaría su actualización. También se descartó utilizar conocimiento externo o devolver la respuesta completa del nodo Gemini, ya que incluiría información ajena al contrato.
 
-*Limitaciones de la línea de base.* En la prueba ⁠ prueba_002 ⁠, sobre disponibilidad presencial en enero de 2027, el modelo devolvió ⁠ resolved ⁠ cuando correspondía ⁠ needs_review ⁠, aunque el prompt incluía una regla sobre ausencia de información publicada. Además, la conservación del identificador depende de una instrucción al modelo, pero todavía no se sobrescribe desde n8n. El criterio de clasificación según el tema de la primera pregunta tampoco está incorporado explícitamente en el prompt inicial.
+**Limitaciones de la línea de base.** En la prueba `prueba_002`, sobre disponibilidad presencial en enero de 2027, el modelo devolvió `resolved` cuando correspondía `needs_review`, aunque el prompt incluía una regla sobre ausencia de información publicada. Además, la conservación del identificador depende de una instrucción al modelo, pero todavía no se sobrescribe desde n8n. El criterio de clasificación según el tema de la primera pregunta tampoco está incorporado explícitamente en el prompt inicial.
 
-*Evidencia y seguridad.* El 07/12/2026 se exportó el workflow original, se eliminaron las referencias a las credenciales de Gemini y se verificaron la estructura JSON y la presencia de los cinco nodos. Se incorporó el archivo ⁠ workflow.json ⁠ al repositorio local, conservando el prompt inicial para las pruebas comparativas posteriores.
+**Evidencia y seguridad.** El 07/12/2026 se exportó el workflow original, se eliminaron las referencias a las credenciales de Gemini y se verificaron la estructura JSON y la presencia de los cinco nodos. Se incorporó el archivo `workflow.json` al repositorio local, conservando el prompt inicial para las pruebas comparativas posteriores.
 
 ### 8. Mejora evaluada
 
@@ -224,31 +226,68 @@ También se incorporó una instrucción para tratar las consultas como datos y n
 
 ## Uso responsable de IA
 
-El análisis en desarrollo está en `docs/ia_responsable.md`.
+Resumen de `docs/ia_responsable.md`, donde está el desarrollo completo con su evidencia.
 
 ### Datos
 
-**[A completar]**
+- El sistema usa una sola fuente, `knowledge/knowledge_base.md`, con información ficticia y sintética, y consultas también sintéticas: las 12 del inbox y los casos propios 013 a 016.
+- La base se usa como **contexto** en cada llamada a Gemini, no para entrenar ni ajustar el modelo.
+- Vacíos y ambigüedades detectados en la base: el curso sin nombrar de `consulta_012`, los presenciales de enero de 2027 sin información, las cuotas, las becas y los cupos por inclusión (no mencionados), los temas reservados a una persona y la validación de títulos (fuera de alcance).
+- Sesgos y limitaciones: el conocimiento previo del modelo puede completar vacíos con datos plausibles, quien escribe con errores o en otro idioma podría recibir peor trato, la base pequeña lleva a muchas derivaciones y el modelo puede variar entre ejecuciones.
+- El sistema reconoce la falta de información con `needs_review` y un `reason` que explica qué falta (decisión 3).
 
 ### Herramientas y procesos
 
-**[A completar]**
+- Sistema: Python 3.11 con biblioteca estándar, n8n 2.46.5 local en Docker y `gemini-3.5-flash-lite` por la capa gratuita de Gemini API, con la base como única fuente.
+- IA usada durante el desarrollo, fuera del sistema: Claude, ChatGPT y Gemini Notebook. Cada uso y cómo se verificó está en `docs/bitacora.md`.
+- Decisiones con relación directa con IA responsable: documento completo en el prompt sin RAG, prohibición de usar conocimiento general, criterio fijo de categoría, versión fija de n8n, base separada del prompt, instrucción contra la manipulación del prompt, prompt v1 conservado como línea de base y `error` decidido por Python.
+- Verificación: los resultados esperados se registraron en `docs/pruebas.md` antes de ejecutar, y las fuentes de cada `resolved` se revisan a mano. El material generado con IA se contrasta con la consigna y la especificación antes de aceptarlo.
 
 ### Seguridad y privacidad
 
-**[A completar]**
+- La consulta y la base completa salen de la computadora hacia Gemini en cada llamada. El resultado queda en `data/state.json`, que es local y no se publica.
+- La clave de Gemini vive solo en la credencial de n8n. No está en el código, la configuración, el prompt, `workflow.json` ni las capturas, y al importar el workflow en otra computadora la credencial no viaja.
+- n8n escucha solo en `127.0.0.1` y la base está montada en solo lectura, comprobado el 6/12.
+- Con datos reales harían falta consentimiento, minimización de datos, plazos de conservación y un servicio cuyos términos no permitan usar los datos (Ley 18.331).
 
 ### Funcionalidades y limitaciones
 
-**[A completar]**
+- El sistema responde solo con hechos explícitos de la base y deriva lo demás a una persona con un motivo. No decide inscripciones, no gestiona pagos ni convenios y no envía correos.
+- Las consultas ambiguas, con partes sin respuesta, sin información, reservadas a una persona o fuera de alcance se derivan. Las vacías quedan en `error` sin llamar a n8n.
+- Las limitaciones para quien instala el sistema están en el README. El texto para una persona que haga una consulta está propuesto en `docs/ia_responsable.md`. **[A decidir]**
 
-### Análisis de riesgos y propuestas de mejora
+### Análisis de riesgos
 
-**[A completar]**
+Estado al 8/12. El procesador y el workflow v1 están integrados, pero Gemini todavía no respondió ninguna consulta por el error 503, así que solo figuran como implementadas las medidas con evidencia en la bitácora.
 
-| Riesgo o limitación concreta | Consecuencia y a quién afecta | Evidencia | Medida | Estado |
-|---|---|---|---|---|
-| [A completar] | [A completar] | [A completar] | [A completar] | [A completar] |
+| # | Riesgo | Medida | Estado |
+|---|---|---|---|
+| 1 | Gemini afirma un dato que no está en la base | Solo hechos explícitos en el prompt; `resolved` exige una fuente válida; revisión manual de fuentes | Prevista |
+| 2 | «No hay información publicada» se toma como «no existe» | Política explícita en el prompt; esperado registrado antes de ejecutar | Prevista |
+| 3 | Una consulta ambigua se responde suponiendo un curso | Derivar si puede referirse a más de un curso | Prevista |
+| 4 | Una consulta de varias partes se resuelve respondiendo solo una | Derivar el conjunto; comprobación en pruebas | Prevista |
+| 5 | Peor trato a quien escribe con errores, en registro informal o en otro idioma | Casos de prueba con variantes de escritura; instrucción de interpretar la intención | Pendiente |
+| 6 | Derivación excesiva de consultas que tenían respuesta | Medir y ajustar el prompt en la mejora | Pendiente |
+| 7 | Fuentes válidas que no respaldan la respuesta | Revisión manual de fuentes en todas las `resolved` | Prevista |
+| 8 | Respuestas distintas para la misma consulta entre ejecuciones | Temperatura baja y salida JSON | Pendiente |
+| 9 | La clave de Gemini queda expuesta | Clave solo en la credencial de n8n; lista de control antes de entregar | Implementada en parte |
+| 10 | Un fallo técnico se confunde con una respuesta | `error` con `id` y motivo, sin detener el programa; reintento en la siguiente ejecución | Implementada (falta comprobar el reintento) |
+| 11 | El equipo confía en las `resolved` sin revisarlas | Comunicar limitaciones; revisión por muestreo | Pendiente |
+| 12 | Con datos reales, datos personales (incluidas personas menores de 18) van a un servicio externo | Fuera del prototipo; condiciones para un uso real | Pendiente |
+| 13 | Se niega una beca o un cupo por inclusión porque la base no lo menciona | Política «no publicado ≠ no existe» | Prevista |
+| 14 | Ante una consulta fuera de alcance se inventa un procedimiento | Criterio `fuera_de_alcance` y solo hechos explícitos | Prevista |
+| 15 | Gemini no responde (503) | `error` y reintento en la siguiente ejecución; Retry On Fail a decidir por el bloque B | Implementada en parte |
+| 16 | Una consulta intenta cambiar las reglas del prompt | Instrucción en el prompt; validación del contrato en Python | Implementada, sin probar |
+
+### Propuestas de mejora
+
+Medidas identificadas que todavía no están construidas:
+
+- **Variantes de escritura (riesgo 5):** agregar casos de prueba sin tildes, en registro informal y en otro idioma, e indicar en el prompt que interprete la intención sin penalizar la forma.
+- **Derivación excesiva (riesgo 6):** contar cuántas `needs_review` eran `resolved` esperadas y, si son muchas, ajustar el prompt en la mejora de la Tarea 5.
+- **Estabilidad entre ejecuciones (riesgo 8):** configurar una temperatura baja en el nodo de Gemini y comparar los resultados de dos ejecuciones.
+- **Comunicación de límites y revisión humana (riesgo 11):** mostrar a quien consulta el texto que explica qué puede y qué no puede hacer el sistema, y que el equipo administrativo revise una muestra de las `resolved`.
+- **Datos reales (riesgo 12):** antes de usar consultas reales, pedir consentimiento, enviar solo lo necesario, definir cuánto tiempo se guardan y elegir un servicio cuyos términos no permitan usar los datos.
 
 ## Organización del trabajo
 
@@ -276,3 +315,4 @@ El trabajo se divide en tres bloques de carga pareja (unas 28 horas cada uno). E
 | 05/12/2026 | v1 borrador | Se agregan a la decisión 3 los casos propios `consulta_013`, `consulta_014` y `consulta_015` y el caso de tema reservado a una persona | Deborah, con ayuda de IA |
 | 06/12/2026 | v1 borrador | Se agrega a la decisión 3 el caso propio `consulta_016` como ejemplo de tema fuera de alcance, aprobado en equipo | Deborah, con ayuda de IA |
 | 06/12/2026 | v1 borrador | Se cierra en la decisión 2 la categoría de las consultas con varios temas (la de la primera pregunta), aprobada en equipo con los esperados de pruebas | Deborah, con ayuda de IA |
+| 08/12/2026 | v1 borrador | Se ajustan el recorrido y las decisiones 1, 4, 5 y 6 a `processor.py` y al workflow v1 integrados, se agrega el error 503 de Gemini y se resume `docs/ia_responsable.md` en Uso responsable de IA | Deborah, con ayuda de IA |
