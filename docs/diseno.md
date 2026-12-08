@@ -39,7 +39,7 @@ sequenceDiagram
     participant K as knowledge_base.md
     participant G as Gemini (gemini-3.5-flash-lite)
 
-    P->>S: Carga el estado (si no existe, diccionario vacío; si está corrupto, se detiene)
+    P->>S: Carga el estado (si no existe, diccionario vacío, y si está corrupto, se detiene)
     P->>I: Lee cada .txt (id = nombre sin extensión)
     Note over P: Si el id ya está resolved o needs_review, lo saltea.<br/>Si el texto está vacío, registra error sin enviarlo.
     P->>N: POST al Webhook {"id", "question"} con call_n8n
