@@ -49,16 +49,29 @@ data/state.json  →  resolved | needs_review | error
 7. Python valida que la respuesta cumpla el contrato. Si lo cumple, guarda el resultado; si no, o si falló la conexión, guarda `error` con el motivo.
 8. Después de cada consulta guarda el estado y muestra en la terminal una línea con el resultado, por ejemplo `Consulta consulta_001: resolved`. Si no queda ninguna consulta por procesar, muestra «No hay consultas pendientes.»
 
-Ejemplo de respuesta esperada para `consulta_006` («¿Cómo puedo contactar al área administrativa?»):
+Ejemplos reales de la línea de base, una consulta resuelta y una derivada:
 
 ```json
 {
-  "id": "consulta_006",
-  "category": "institucion",
+  "id": "consulta_004",
+  "category": "cursos",
   "status": "resolved",
-  "answer": "La atención administrativa se realiza exclusivamente por correo electrónico a consultas@centrohorizonte.example.",
+  "answer": "El curso Programación Inicial es gratuito.",
   "reason": null,
-  "sources": ["institucion"]
+  "sources": ["cursos"]
+}
+```
+
+Para `consulta_012` («¿Cuánto dura el curso?») el sistema deriva la consulta porque no dice a qué curso se refiere:
+
+```json
+{
+  "id": "consulta_012",
+  "category": "cursos",
+  "status": "needs_review",
+  "answer": null,
+  "reason": "La consulta es ambigua porque no especifica a cuál de los cursos se refiere (Programación Inicial, Herramientas Digitales o Seguridad Digital Cotidiana).",
+  "sources": ["cursos"]
 }
 ```
 
@@ -89,7 +102,7 @@ Más detalle:
 | `data/` | Archivo de estado local (no se sube al repositorio) | Listo |
 | `docs/diseno.md` | Diseño y decisiones | Borrador |
 | `docs/bitacora.md` | Bitácora del equipo | En curso |
-| `docs/pruebas.md` | Registro de pruebas | Resultados esperados registrados |
+| `docs/pruebas.md` | Registro de pruebas | Línea de base y prueba de persistencia registradas |
 | `docs/ia_responsable.md` | Uso responsable de IA y análisis de 14 riesgos | Borrador |
 | `presentacion/README.md` | Presentación y guion de la demostración | Borrador |
 | `guia_de_inicio.md`, `especificacion_tecnica.md`, `criterios_evaluacion.md` | Material de referencia del starter | Referencia |
@@ -105,7 +118,7 @@ En Windows, usar PowerShell.
 
 ## Cómo ejecutarlo desde una copia limpia
 
-Los pasos 1 a 3 siguen la [guía de inicio](guia_de_inicio.md) del starter y las tres integrantes los comprobaron el 6/12 (Tarea 1). Los pasos 4 a 8 se ejecutaron el 8/12 con el procesador y el workflow integrados. Falta repetirlos con respuestas de Gemini: **[A confirmar]**
+Los pasos 1 a 3 siguen la [guía de inicio](guia_de_inicio.md) del starter y las tres integrantes los comprobaron el 6/12 (Tarea 1). Los pasos 4 a 8 se comprobaron el 8/12 con el procesador y el workflow integrados, en la línea de base con las 16 consultas.
 
 1. Clonar el repositorio y abrir una terminal en su carpeta:
 
@@ -147,7 +160,28 @@ Los pasos 1 a 3 siguen la [guía de inicio](guia_de_inicio.md) del starter y las
    python3 processor.py     (Linux, macOS, WSL)
    ```
 
-8. Ver los resultados en `data/state.json`. Si el archivo no existía, el programa avisa «No existe el archivo de estado. Se inicia uno nuevo.» y lo crea. Ejemplo de salida con respuestas de Gemini: **[A completar]**
+8. Ver los resultados en `data/state.json`. Si el archivo no existía, el programa avisa «No existe el archivo de estado. Se inicia uno nuevo.» y lo crea. Salida de la línea de base (8/12):
+
+   ```text
+   Consulta consulta_001: resolved
+   Consulta consulta_002: resolved
+   Consulta consulta_003: resolved
+   Consulta consulta_004: resolved
+   Consulta consulta_005: error
+   Consulta consulta_006: resolved
+   Consulta consulta_007: resolved
+   Consulta consulta_008: resolved
+   Consulta consulta_009: resolved
+   Consulta consulta_010: needs_review
+   Consulta consulta_011: resolved
+   Consulta consulta_012: needs_review
+   Consulta consulta_013: needs_review
+   Consulta consulta_014: needs_review
+   Consulta consulta_015: needs_review
+   Consulta consulta_016: needs_review
+   ```
+
+   Al volver a ejecutar, solo se reenvió la `consulta_005`, que había quedado en `error` (`Consulta consulta_005: resolved`). Con todas finalizadas, el programa muestra «No hay consultas pendientes.» y no envía nada a n8n.
 
 ### Volver a ejecutar
 
@@ -172,7 +206,7 @@ Tampoco conviene renombrar ni mover la carpeta del repositorio: el nombre del vo
 | n8n no inicia | Que Docker esté abierto. Ver los mensajes con `docker compose logs --tail 100 n8n` |
 | Las consultas quedan en `error` con «No se pudo leer la respuesta del Webhook» (en Windows, con `WinError 10061`: conexión rechazada) | Que n8n esté iniciado (`docker compose ps`) y el workflow publicado |
 | `error` con «HTTP 404» | Que la URL de `config.json` sea la de producción y coincida con la ruta del Webhook |
-| `error` con «El Webhook devolvió HTTP 500» | Falló algo dentro del workflow. Ver en n8n la pestaña *Executions* qué nodo falló. Si es el nodo de Gemini con «Service unavailable» (503), los servidores de Google están saturados: no es un problema de la clave. Esperar y volver a ejecutar sin borrar `data/state.json`; solo se reintentan las que fallaron |
+| `error` con «El Webhook devolvió HTTP 500» | Falló algo dentro del workflow. Ver en n8n la pestaña *Executions* qué nodo falló. Si es el nodo de Gemini con «Service unavailable» (503), los servidores de Google están saturados: no es un problema de la clave. Esperar y volver a ejecutar sin borrar `data/state.json`; solo se reintentan las que fallaron. Suele ser pasajero: en la línea de base del 8/12 la `consulta_005` tuvo un HTTP 500 y en la ejecución siguiente quedó `resolved` |
 | `error` por cuota o tiempo agotado | Límites de la capa gratuita de Gemini (la cuota agotada es el código 429; una clave inválida da 400 o 403). Esperar y volver a ejecutar: solo se reintentan las que fallaron |
 | El programa se detiene con «Error: el archivo de estado está corrupto.» | `data/state.json` no es un JSON válido. El programa no lo sobrescribe a propósito: revisarlo o renombrarlo |
 
@@ -186,7 +220,7 @@ El registro completo está en [docs/pruebas.md](docs/pruebas.md): para cada caso
 
 - **Las 12 consultas públicas** de `inbox/`.
 - **Cuatro casos propios**, en `inbox/`: `consulta_013` (becas para extranjeros residentes), `consulta_014` (convenios con empresas), `consulta_015` (cupos reservados por inclusión) y `consulta_016` (validación de un título extranjero, fuera de alcance). Los resultados esperados están registrados en `docs/pruebas.md` y el equipo los aprobó el 6/12.
-- **Comprobaciones técnicas**: n8n detenido, consulta vacía, estado dañado, respuesta que no cumple el contrato y que no se reprocesen las consultas finalizadas. Lista definitiva: **[A completar]**
+- **Comprobaciones técnicas**, con una copia de prueba en `data/prueba/` para no tocar el inbox ni el estado reales: consulta vacía, persistencia (que no se reenvíen las consultas finalizadas), JSON inválido o fuera de contrato, estado corrupto y n8n apagado. La de persistencia ya se hizo y cumple. Resultados de las demás: **[A completar]**
 - **Comparación de una mejora**: se repite el conjunto público completo antes y después de un cambio. **[A completar]**
 
 ### Pasos para repetirlas
@@ -217,7 +251,9 @@ Limitaciones del diseño, ya conocidas:
 Limitaciones observadas en las pruebas:
 
 - **Dependencia de un servicio externo.** El 8/12, con el sistema completo, Gemini respondió «Service unavailable» (503) a todas las consultas: los servidores de Google estaban saturados. El sistema se comportó como se esperaba (cada consulta quedó en `error` con su motivo y se reintenta en la siguiente ejecución), pero mientras Gemini no responde ninguna consulta se resuelve ni se deriva. No se cambia de modelo porque la consigna fija `gemini-3.5-flash-lite`.
-- Resultados de las consultas comparados con los esperados: **[A completar]**
+- **Tomar la falta de información como un «no».** En la línea de base, 14 de las 16 consultas coincidieron en estado con lo esperado (contando la `consulta_005`, que se resolvió al reintentar). Las dos que no coinciden son la `consulta_009` y la `consulta_011`: preguntan por cursos presenciales en enero de 2027, de los que no hay información publicada, y el sistema las marcó como `resolved` informando que no hay datos, cuando correspondía derivarlas. Es la candidata para la mejora.
+- **Categorías discutibles.** En `consulta_002`, `consulta_007` y `consulta_013` la categoría no coincide con la esperada, sin cambiar el estado. En algunas respuestas el sistema cita una fuente de más o da un motivo que mezcla temas (por ejemplo, la `consulta_013` sobre becas menciona el asesoramiento migratorio).
+- Resultados después de la mejora: **[A completar]**
 
 El análisis completo de riesgos y medidas está en [docs/ia_responsable.md](docs/ia_responsable.md).
 
