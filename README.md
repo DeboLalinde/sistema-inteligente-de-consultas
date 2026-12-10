@@ -142,9 +142,11 @@ Los pasos 1 a 3 siguen la [guía de inicio](guia_de_inicio.md) del starter y las
 
 3. Abrir <http://localhost:5678>, crear la cuenta local de n8n (no es la cuenta de Google) y agregar una credencial de **Google Gemini** con la clave propia (en n8n aparece como «Google Gemini(PaLM) Api account»; la prueba de conexión debe decir «Connection tested successfully»). La «licencia gratuita» que n8n ofrece al crear la cuenta no hace falta y se puede omitir. La clave queda guardada solo dentro de n8n: no se escribe en el código, el prompt, la configuración ni las capturas.
 
-4. Importar `workflow.json` desde el menú de n8n (*Import from File*). El workflow «Centro Horizonte - Gestión de consultas» tiene cinco nodos: Webhook, Read/Write Files from Disk, Extract from File, Message a model (Gemini) y Respond to Webhook. En el nodo de Gemini, elegir la credencial propia (la credencial no viaja en el archivo) y después publicar el workflow.
+4. En n8n, crear un workflow e importar el archivo workflow.json mediante la opción Import from File. Abrir el nodo Message a model (Gemini). En el campo de credenciales, seleccionar la cuenta propia de Google Gemini(PaLM) Api account, creada previamente en n8n. Guardar los cambios y publicar el workflow.
+IMPORTANTE: el archivo workflow.json no incluye las credenciales de Google Gemini. Cada persona debe configurar su propia credencial después de importar el workflow. También es necesario publicarlo para que el Webhook de producción quede disponible.
 
-5. El nodo Webhook recibe `POST` en la ruta `consultas`, que coincide con `config.example.json` (`http://127.0.0.1:5678/webhook/consultas`). Se usa la URL de **producción** (`/webhook/`), no la de prueba (`/webhook-test/`), que solo funciona mientras el editor está escuchando.
+5. Abrir el nodo Webhook del workflow en n8n. En la sección Webhook URLs, seleccionar Production URL. Verificar que la dirección sea: http://127.0.0.1:5678/webhook/consultas. Esta URL debe coincidir con la configurada en config.example.json.
+IMPORTANTE: utilizar siempre la URL de producción (/webhook/). No utilizar la URL de prueba (/webhook-test/), ya que esta última solo funciona mientras el editor de n8n está escuchando las solicitudes de prueba.
 
 6. Crear la configuración local a partir del ejemplo:
 
@@ -156,11 +158,18 @@ Los pasos 1 a 3 siguen la [guía de inicio](guia_de_inicio.md) del starter y las
 7. Ejecutar el procesador:
 
    ```text
-   python processor.py      (Windows)
+   py processor.py      (Windows)
    python3 processor.py     (Linux, macOS, WSL)
    ```
 
-8. Ver los resultados en `data/state.json`. Si el archivo no existía, el programa avisa «No existe el archivo de estado. Se inicia uno nuevo.» y lo crea. Salida de la línea de base (8/12):
+8. Los resultados del procesamiento se guardan en data/state.json, organizados por identificador de consulta.
+
+Cada consulta puede finalizar con uno de estos estados:
+
+-resolved: la consulta fue respondida correctamente.
+-needs_review: la consulta requiere revisión o intervención humana.
+-error: ocurrió un problema durante el procesamiento. El programa puede volver a intentar esta consulta en una ejecución posterior.
+Si el archivo no existía, el programa avisa «No existe el archivo de estado. Se inicia uno nuevo.» y lo crea. Salida de la línea de base (8/12):
 
    ```text
    Consulta consulta_001: resolved
@@ -181,13 +190,41 @@ Los pasos 1 a 3 siguen la [guía de inicio](guia_de_inicio.md) del starter y las
    Consulta consulta_016: needs_review
    ```
 
-   Al volver a ejecutar, solo se reenvió la `consulta_005`, que había quedado en `error` (`Consulta consulta_005: resolved`). Con todas finalizadas, el programa muestra «No hay consultas pendientes.» y no envía nada a n8n.
+  Nota: estos resultados son una referencia de ejecución, no una salida garantizada idéntica en todos los intentos. El workflow utiliza Gemini, un servicio externo cuya disponibilidad y respuestas pueden variar.
+
+Si alguna consulta finaliza con error, revisar el motivo registrado en data/state.json y, si es necesario, consultar las ejecuciones de n8n para identificar el nodo que produjo el fallo.
+
 
 ### Volver a ejecutar
 
-- Si se ejecuta de nuevo, el programa **no reenvía** las consultas que ya están en `resolved` o `needs_review`. Solo reintenta las que quedaron en `error`.
-- Para procesar todo desde cero (por ejemplo, para la comparación antes/después), se borra o se renombra `data/state.json` antes de ejecutar. **[A confirmar]**
-- Para una consulta nueva se crea un archivo con un identificador nuevo (por ejemplo, `inbox/consulta_017.txt`). No se cambia el texto de una consulta ya finalizada.
+- Al ejecutar nuevamente el procesador, las consultas que ya tienen estado resolved o needs_review no se vuelven a enviar a n8n.
+
+- Solamente se reintentan las consultas que quedaron con estado error.
+
+- Si una consulta reintentada obtiene una respuesta válida, su estado se actualiza con el nuevo resultado (resolved o needs_review).
+
+- Cuando no quedan consultas nuevas ni consultas con estado error, el programa muestra: No hay consultas pendientes.
+
+####Para procesar todo desde cero:
+
+1.Detener el procesador si está en ejecución.
+
+2.Hacer una copia de seguridad de data/state.json, si se desea conservar los resultados anteriores.
+
+3.Eliminar o renombrar data/state.json.
+
+4.Ejecutar nuevamente el procesador.
+
+Al no encontrar el archivo de estado, el programa crea uno nuevo y vuelve a procesar las consultas disponibles en inbox/.
+
+####Para agregar una consulta nueva:
+
+Crear un archivo .txt en la carpeta inbox/ con un identificador nuevo, por ejemplo:
+
+inbox/consulta_017.txt
+
+Escribir la pregunta dentro del archivo y ejecutar nuevamente el procesador. No modificar el contenido de una consulta que ya tenga un estado final (resolved o needs_review), ya que el programa no la volverá a enviar automáticamente.
+
 
 ### Detener n8n
 
