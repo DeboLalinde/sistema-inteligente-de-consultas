@@ -190,6 +190,15 @@ Criterios que se le dan al modelo en el prompt:
 
 **Evidencia del 8/12.** En la línea de base (19:25) la `consulta_005` quedó en `error` con «El Webhook devolvió HTTP 500», un fallo pasajero, y el programa siguió con las demás. En la segunda ejecución (19:59) fue la única consulta reenviada y pasó a `resolved`: las 15 finalizadas no generaron ninguna ejecución nueva en n8n y solo cambió la 005 en el archivo de estado. Una tercera ejecución mostró «No hay consultas pendientes.». Así quedaron comprobados el reintento de los `error` y la persistencia (detalle en `docs/pruebas.md`).
 
+**Comprobaciones del 9/12** (sobre una copia de prueba en `data/prueba/`, para no tocar el estado de la línea de base; detalle en `docs/pruebas.md`):
+
+- **n8n apagado:** con `docker compose stop n8n`, el procesador no se detuvo y dejó las consultas en `error` con el motivo «No se pudo leer la respuesta del Webhook: … WinError 10061 …». Al volver a levantar n8n, las siguientes ejecuciones reintentaron solo las pendientes y la última mostró «No hay consultas pendientes.». Cumple.
+- **Consulta vacía:** un archivo de 0 bytes quedó en `error` con «La consulta está vacía o no es un texto válido.», sin enviarse a n8n, y las demás conservaron su resultado. Cumple.
+- **Estado corrupto:** con `state.json` reemplazado por texto que no es JSON, el programa mostró «Error: el archivo de estado está corrupto.» y no procesó ninguna consulta. `Get-FileHash` dio la misma huella antes y después, así que el archivo no se sobrescribió. Cumple.
+- **JSON inválido o fuera de contrato:** **[A completar]** (bloque B).
+
+El 9/12 Gemini volvió a responder «Service unavailable» durante la ejecución completa con la versión v2 del workflow, el mismo fallo pasajero del 8/12.
+
 **Tiempos.** n8n corta cada ejecución a los 60 segundos (`EXECUTIONS_TIMEOUT` en `compose.yaml`) y `call_n8n` espera hasta 90, así que un workflow lento llega a Python como error HTTP y no como espera infinita.
 
 **Cuota y disponibilidad de Gemini.** La capa gratuita tiene límites por minuto. La versión inicial no agrega pausa entre consultas: un error de cuota queda como `error` y se reintenta en la siguiente ejecución. El 8/12 se observó otro caso: Gemini respondió 503 (servicio saturado) y las 16 consultas quedaron en `error` con «El Webhook devolvió HTTP 500», sin que el programa se detuviera (bitácora del 8/12). No se cambia de modelo, porque la consigna fija `gemini-3.5-flash-lite`.
@@ -226,7 +235,9 @@ También se incorporó una instrucción para tratar las consultas como datos y n
 
 **Punto de partida.** Tras el reintento de la 005, la línea de base del 8/12 coincide en estado con lo esperado en 14 de 16 consultas. Las dos que fallan son `consulta_009` y `consulta_011`: quedaron `resolved` cuando correspondía `needs_review`, porque el sistema toma la falta de información sobre cursos presenciales en enero de 2027 como un «no». Son las candidatas para la mejora (ver la limitación de la sección 7 y el riesgo 2 de Uso responsable de IA).
 
-**[A completar]** en la Tarea 5: el cambio, el resultado antes y después con el conjunto completo y si se conserva.
+**Cambio elegido (9/12, en equipo).** Reescribir la regla 5 del prompt para separar una negación explícita de la base de una ausencia de información, porque corrige los dos desvíos de estado con un solo cambio. Los ajustes de categoría (002, 007 y 013) quedan para después, para no mezclar efectos en la comparación. Romina publicó la versión «v2 - Mejora de la política de derivación» del workflow: probadas una por una, la 009 y la 011 devuelven `needs_review`, como se esperaba. La versión v1 se conserva para comparar.
+
+**[A completar]** en la Tarea 5: el resultado de las 16 consultas con la v2 y el estado vacío, la comparación con la línea de base y si el cambio se conserva. La ejecución completa del 9/12 se cortó por el 503 de Gemini.
 
 ## Uso responsable de IA
 
@@ -262,12 +273,12 @@ Resumen de `docs/ia_responsable.md`, donde está el desarrollo completo con su e
 
 ### Análisis de riesgos
 
-Estado al 8/12. El procesador y el workflow v1 están integrados, pero Gemini todavía no respondió ninguna consulta por el error 503, así que solo figuran como implementadas las medidas con evidencia en la bitácora.
+Estado al 9/12, con la línea de base del 8/12 y las comprobaciones técnicas del 9/12. Solo figuran como implementadas las medidas con evidencia en la bitácora o en `docs/pruebas.md`.
 
 | # | Riesgo | Medida | Estado |
 |---|---|---|---|
 | 1 | Gemini afirma un dato que no está en la base | Solo hechos explícitos en el prompt; `resolved` exige una fuente válida; revisión manual de fuentes | Prevista |
-| 2 | «No hay información publicada» se toma como «no existe» | Política explícita en el prompt; esperado registrado antes de ejecutar | Prevista |
+| 2 | «No hay información publicada» se toma como «no existe» | Política explícita en el prompt; en la línea de base fallaron la 009 y la 011, y la regla 5 se reforzó en la v2 (9/12) | Mejora aplicada, validada en 009 y 011 |
 | 3 | Una consulta ambigua se responde suponiendo un curso | Derivar si puede referirse a más de un curso | Prevista |
 | 4 | Una consulta de varias partes se resuelve respondiendo solo una | Derivar el conjunto; comprobación en pruebas | Prevista |
 | 5 | Peor trato a quien escribe con errores, en registro informal o en otro idioma | Casos de prueba con variantes de escritura; instrucción de interpretar la intención | Pendiente |
@@ -275,12 +286,12 @@ Estado al 8/12. El procesador y el workflow v1 están integrados, pero Gemini to
 | 7 | Fuentes válidas que no respaldan la respuesta | Revisión manual de fuentes en todas las `resolved` | Prevista |
 | 8 | Respuestas distintas para la misma consulta entre ejecuciones | Temperatura baja y salida JSON | Pendiente |
 | 9 | La clave de Gemini queda expuesta | Clave solo en la credencial de n8n; lista de control antes de entregar | Implementada en parte |
-| 10 | Un fallo técnico se confunde con una respuesta | `error` con `id` y motivo, sin detener el programa; reintento en la siguiente ejecución | Implementada (falta comprobar el reintento) |
+| 10 | Un fallo técnico se confunde con una respuesta | `error` con `id` y motivo, sin detener el programa; reintento en la siguiente ejecución (comprobado el 8/12 con la 005 y el 9/12 con n8n apagado) | Implementada |
 | 11 | El equipo confía en las `resolved` sin revisarlas | Comunicar limitaciones; revisión por muestreo | Pendiente |
 | 12 | Con datos reales, datos personales (incluidas personas menores de 18) van a un servicio externo | Fuera del prototipo; condiciones para un uso real | Pendiente |
 | 13 | Se niega una beca o un cupo por inclusión porque la base no lo menciona | Política «no publicado ≠ no existe» | Prevista |
 | 14 | Ante una consulta fuera de alcance se inventa un procedimiento | Criterio `fuera_de_alcance` y solo hechos explícitos | Prevista |
-| 15 | Gemini no responde (503) | `error` y reintento en la siguiente ejecución; Retry On Fail a decidir por el bloque B | Implementada en parte |
+| 15 | Gemini no responde (503, el 8 y el 9/12) | `error` y reintento en la siguiente ejecución; Retry On Fail a decidir por el bloque B | Implementada en parte |
 | 16 | Una consulta intenta cambiar las reglas del prompt | Instrucción en el prompt; validación del contrato en Python | Implementada, sin probar |
 
 ### Propuestas de mejora
@@ -321,3 +332,4 @@ El trabajo se divide en tres bloques de carga pareja (unas 28 horas cada uno). E
 | 06/12/2026 | v1 borrador | Se cierra en la decisión 2 la categoría de las consultas con varios temas (la de la primera pregunta), aprobada en equipo con los esperados de pruebas | Deborah, Florencia y Romina, con ayuda de IA |
 | 08/12/2026 | v1 borrador | Se ajustan el recorrido y las decisiones 1, 4, 5 y 6 a `processor.py` y al workflow v1 integrados, se agrega el error 503 de Gemini y se resume `docs/ia_responsable.md` en Uso responsable de IA | Deborah, Florencia y Romina, con ayuda de IA |
 | 08/12/2026 | v1 borrador | Se agregan a la decisión 6 la evidencia del reintento de la `consulta_005` y de la persistencia, y a la sección 8 el punto de partida de la mejora (14 de 16; fallan 009 y 011) | Deborah, con ayuda de IA |
+| 09/12/2026 | v1 borrador | Se agregan a la decisión 6 las comprobaciones técnicas del 9/12, a la sección 8 el cambio elegido (regla 5, workflow v2) y se actualiza el estado de los riesgos 2, 10 y 15 | [A completar] |
