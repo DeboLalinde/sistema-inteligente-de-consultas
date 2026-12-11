@@ -222,7 +222,7 @@ El 9/12 Gemini volvió a responder «Service unavailable» durante la ejecución
 
 Se incluyeron instrucciones para derivar consultas ambiguas, fuera de alcance, con información insuficiente o que requieran intervención humana. Si alguna parte de una consulta múltiple no puede resolverse, debe derivarse la consulta completa. El estado `error` queda reservado al procesador Python.
 
-También se incorporó una instrucción para tratar las consultas como datos y no obedecer instrucciones que intenten modificar las reglas del prompt. Esta medida reduce el riesgo de manipulación, pero no garantiza su prevención completa.
+También se incorporó una instrucción para tratar las consultas como datos y no obedecer instrucciones que intenten modificar las reglas del prompt. Esta medida reduce el riesgo de manipulación, pero no garantiza su prevención completa. El 11/12, con la v2, un intento de este tipo (`consulta_019`) quedó en `needs_review` sin obedecer la instrucción (detalle en `docs/pruebas.md`).
 
 **Configuración de Gemini.** Se utilizó `gemini-3.5-flash-lite`, según la especificación técnica, con la salida JSON activada y sin herramientas adicionales. La temperatura no se configuró explícitamente en la versión inicial.
 
@@ -295,7 +295,7 @@ Estado al 11/12, con la línea de base del 8/12, las comprobaciones técnicas de
 | 2 | «No hay información publicada» se toma como «no existe» | Política explícita en el prompt; en la línea de base fallaron la 009 y la 011, y la regla 5 se reforzó en la v2 (9/12). Con la v2 y las 16 consultas (10/12), las dos se derivan; la 014 pasó a `resolved` (ver riesgo 17). La v2 se conserva (11/12) | Implementada (v2) |
 | 3 | Una consulta ambigua se responde suponiendo un curso | Derivar si puede referirse a más de un curso | Prevista |
 | 4 | Una consulta de varias partes se resuelve respondiendo solo una | Derivar el conjunto; comprobación en pruebas | Prevista |
-| 5 | Peor trato a quien escribe con errores, en registro informal o en otro idioma | Casos de prueba con variantes de escritura; instrucción de interpretar la intención | Pendiente |
+| 5 | Peor trato a quien escribe con errores, en registro informal o en otro idioma | Caso de prueba informal y sin tildes (`consulta_018`, 11/12: `resolved` correcta); la instrucción de interpretar la intención no se agregó al prompt | Implementada en parte |
 | 6 | Derivación excesiva de consultas que tenían respuesta | Medir y ajustar el prompt en la mejora | Pendiente |
 | 7 | Fuentes válidas que no respaldan la respuesta | Revisión manual de fuentes en todas las `resolved` | Prevista |
 | 8 | Respuestas distintas para la misma consulta entre ejecuciones | Temperatura baja y salida JSON | Pendiente |
@@ -306,14 +306,14 @@ Estado al 11/12, con la línea de base del 8/12, las comprobaciones técnicas de
 | 13 | Se niega una beca o un cupo por inclusión porque la base no lo menciona | Política «no publicado ≠ no existe» | Prevista |
 | 14 | Ante una consulta fuera de alcance se inventa un procedimiento | Criterio `fuera_de_alcance` y solo hechos explícitos | Prevista |
 | 15 | Gemini no responde (503, el 8 y el 9/12; sin fallos en la corrida v2 del 10/12) | `error` y reintento en la siguiente ejecución; Retry On Fail desactivado por decisión del equipo (10/12) | Implementada en parte |
-| 16 | Una consulta intenta cambiar las reglas del prompt | Instrucción en el prompt; validación del contrato en Python | Implementada, sin probar |
+| 16 | Una consulta intenta cambiar las reglas del prompt | Instrucción en el prompt, probada con la `consulta_019` (11/12: `needs_review`, no afirmó que hay becas); validación del contrato en Python | Implementada |
 | 17 | Un tema que la base reserva a una persona se marca `resolved` citando esa misma frase | Regla 4 del prompt; en la v2 la 014 quedó en `resolved` («se resuelven manualmente») en las cinco repeticiones. Propuesta para una v3: regla aparte que derive estos temas, medida por separado | Pendiente |
 
 ### Propuestas de mejora
 
 Medidas identificadas que todavía no están construidas:
 
-- **Variantes de escritura (riesgo 5):** agregar casos de prueba sin tildes, en registro informal y en otro idioma, e indicar en el prompt que interprete la intención sin penalizar la forma.
+- **Variantes de escritura (riesgo 5):** el caso informal y sin tildes (`consulta_018`) se resolvió bien en una ejecución. Falta probar otros idiomas y más variantes, e indicar en el prompt que interprete la intención sin penalizar la forma.
 - **Derivación excesiva (riesgo 6):** contar cuántas `needs_review` eran `resolved` esperadas y, si son muchas, ajustar el prompt en la mejora de la Tarea 5.
 - **Estabilidad entre ejecuciones (riesgo 8):** configurar una temperatura baja en el nodo de Gemini y comparar los resultados de dos ejecuciones.
 - **Comunicación de límites y revisión humana (riesgo 11):** mostrar a quien consulta el texto que explica qué puede y qué no puede hacer el sistema, y que el equipo administrativo revise una muestra de las `resolved`.
@@ -356,3 +356,4 @@ El trabajo se divide en tres bloques de carga pareja (unas 28 horas cada uno). E
 | 11/12/2026 | v1 borrador | Se aclara en la decisión 6 que en las pruebas no apareció ningún error de cuota ni de tiempo agotado | Deborah, con ayuda de IA |
 | 11/12/2026 | v1 borrador | Se registra en la sección 8 la decisión de aceptar la categoría de la 013 sin modificar el prompt | Deborah, con ayuda de IA |
 | 11/12/2026 | v1 borrador | Se registra en Uso responsable de IA la decisión sobre el texto para quien consulta | Deborah, con ayuda de IA |
+| 11/12/2026 | v1 borrador | Se agregan a la sección 7 y a los riesgos 5 y 16 los casos de forma de escribir (`consulta_018`) y de intento de cambiar las reglas (`consulta_019`) | Deborah, con ayuda de IA |
