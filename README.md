@@ -142,9 +142,13 @@ Los pasos 1 a 3 siguen la [guía de inicio](guia_de_inicio.md) del starter y las
 
 3. Abrir <http://localhost:5678>, crear la cuenta local de n8n (no es la cuenta de Google) y agregar una credencial de **Google Gemini** con la clave propia (en n8n aparece como «Google Gemini(PaLM) Api account»; la prueba de conexión debe decir «Connection tested successfully»). La «licencia gratuita» que n8n ofrece al crear la cuenta no hace falta y se puede omitir. La clave queda guardada solo dentro de n8n: no se escribe en el código, el prompt, la configuración ni las capturas.
 
-4. Importar `workflow.json` desde el menú de n8n (*Import from File*). El workflow «Centro Horizonte - Gestión de consultas» tiene cinco nodos: Webhook, Read/Write Files from Disk, Extract from File, Message a model (Gemini) y Respond to Webhook. En el nodo de Gemini, elegir la credencial propia (la credencial no viaja en el archivo) y después publicar el workflow.
+4. En n8n, crear un workflow e importar `workflow.json` con la opción *Import from File*. El workflow «Centro Horizonte - Gestión de consultas» tiene cinco nodos: Webhook, Read/Write Files from Disk, Extract from File, Message a model (Gemini) y Respond to Webhook. Abrir el nodo **Message a model** y, en el campo de credenciales, seleccionar la credencial propia «Google Gemini(PaLM) Api account» creada en el paso 3. Guardar los cambios y publicar el workflow.
 
-5. El nodo Webhook recibe `POST` en la ruta `consultas`, que coincide con `config.example.json` (`http://127.0.0.1:5678/webhook/consultas`). Se usa la URL de **producción** (`/webhook/`), no la de prueba (`/webhook-test/`), que solo funciona mientras el editor está escuchando.
+   **Importante:** `workflow.json` no incluye las credenciales de Google Gemini. Cada persona configura su propia credencial después de importar el workflow. También hay que publicarlo para que el Webhook de producción quede disponible.
+
+5. Abrir el nodo **Webhook** del workflow. En la sección *Webhook URLs*, seleccionar *Production URL* y verificar que la dirección sea `http://127.0.0.1:5678/webhook/consultas`. El nodo recibe `POST` en la ruta `consultas`, la misma que figura en `config.example.json`.
+
+   **Importante:** usar siempre la URL de producción (`/webhook/`). La URL de prueba (`/webhook-test/`) solo funciona mientras el editor de n8n está escuchando las solicitudes de prueba.
 
 6. Crear la configuración local a partir del ejemplo:
 
@@ -156,11 +160,19 @@ Los pasos 1 a 3 siguen la [guía de inicio](guia_de_inicio.md) del starter y las
 7. Ejecutar el procesador:
 
    ```text
-   python processor.py      (Windows)
+   py processor.py          (Windows)
    python3 processor.py     (Linux, macOS, WSL)
    ```
 
-8. Ver los resultados en `data/state.json`. Si el archivo no existía, el programa avisa «No existe el archivo de estado. Se inicia uno nuevo.» y lo crea. Salida de la línea de base (8/12):
+   En Windows también funciona `python processor.py`. El comando se ejecuta desde la carpeta principal del repositorio, no desde `inbox/`.
+
+8. Ver los resultados en `data/state.json`, organizados por identificador de consulta. Cada consulta termina en uno de estos estados:
+
+   - `resolved`: la consulta se respondió con información de la base de conocimiento.
+   - `needs_review`: la consulta requiere revisión o intervención humana.
+   - `error`: hubo un problema técnico. El programa vuelve a intentar esta consulta en una ejecución posterior.
+
+   Si el archivo no existía, el programa avisa «No existe el archivo de estado. Se inicia uno nuevo.» y lo crea. Salida de la línea de base (8/12):
 
    ```text
    Consulta consulta_001: resolved
@@ -183,11 +195,26 @@ Los pasos 1 a 3 siguen la [guía de inicio](guia_de_inicio.md) del starter y las
 
    Al volver a ejecutar, solo se reenvió la `consulta_005`, que había quedado en `error` (`Consulta consulta_005: resolved`). Con todas finalizadas, el programa muestra «No hay consultas pendientes.» y no envía nada a n8n.
 
+   Esta salida es una referencia, no un resultado garantizado idéntico en cada ejecución: el workflow usa Gemini, un servicio externo cuya disponibilidad y respuestas pueden variar. Si una consulta termina en `error`, revisar el motivo registrado en `data/state.json` y, si hace falta, la pestaña *Executions* de n8n para ver qué nodo falló.
+
 ### Volver a ejecutar
 
-- Si se ejecuta de nuevo, el programa **no reenvía** las consultas que ya están en `resolved` o `needs_review`. Solo reintenta las que quedaron en `error`.
-- Para procesar todo desde cero (por ejemplo, para la comparación antes/después), se borra o se renombra `data/state.json` antes de ejecutar. **[A confirmar]**
-- Para una consulta nueva se crea un archivo con un identificador nuevo (por ejemplo, `inbox/consulta_017.txt`). No se cambia el texto de una consulta ya finalizada.
+- Al ejecutar de nuevo el procesador, las consultas que ya están en `resolved` o `needs_review` **no se vuelven a enviar** a n8n.
+- Solo se reintentan las consultas que quedaron en `error`. Si el reintento obtiene una respuesta válida, su estado se actualiza con el nuevo resultado (`resolved` o `needs_review`).
+- Cuando no quedan consultas nuevas ni en `error`, el programa muestra «No hay consultas pendientes.».
+
+#### Para procesar todo desde cero
+
+1. Detener el procesador si está en ejecución.
+2. Hacer una copia de `data/state.json` si se quieren conservar los resultados anteriores.
+3. Borrar o renombrar `data/state.json`.
+4. Ejecutar de nuevo el procesador.
+
+Al no encontrar el archivo de estado, el programa crea uno nuevo y vuelve a procesar todas las consultas de `inbox/`. Así se hizo la comparación de la mejora del 10/12.
+
+#### Para agregar una consulta nueva
+
+Crear un archivo `.txt` en `inbox/` con un identificador nuevo (por ejemplo, `inbox/consulta_017.txt`), escribir la pregunta dentro y ejecutar de nuevo el procesador. Solo se envía la consulta nueva y las demás conservan su resultado (comprobado el 10/12 con la `consulta_017`). No se cambia el texto de una consulta que ya tiene un estado final, porque el programa no la vuelve a enviar.
 
 ### Detener n8n
 
@@ -208,9 +235,10 @@ Tampoco conviene renombrar ni mover la carpeta del repositorio: el nombre del vo
 | `error` con «HTTP 404» | Que la URL de `config.json` sea la de producción y coincida con la ruta del Webhook |
 | `error` con «El Webhook devolvió HTTP 500» | Falló algo dentro del workflow. Ver en n8n la pestaña *Executions* qué nodo falló. Si es el nodo de Gemini con «Service unavailable» (503), los servidores de Google están saturados: no es un problema de la clave. Esperar y volver a ejecutar sin borrar `data/state.json`; solo se reintentan las que fallaron. Suele ser pasajero: en la línea de base del 8/12 la `consulta_005` tuvo un HTTP 500 y en la ejecución siguiente quedó `resolved` |
 | `error` por cuota o tiempo agotado | Límites de la capa gratuita de Gemini (la cuota agotada es el código 429; una clave inválida da 400 o 403). Esperar y volver a ejecutar: solo se reintentan las que fallaron |
+| `error` con «El Webhook devolvió JSON inválido» o «Falta un campo obligatorio: …» | La respuesta de n8n no cumple el contrato. Revisar en n8n el nodo Respond to Webhook y la salida de Gemini en *Executions*. La respuesta inválida no se guarda como resultado |
 | El programa se detiene con «Error: el archivo de estado está corrupto.» | `data/state.json` no es un JSON válido. El programa no lo sobrescribe a propósito: revisarlo o renombrarlo |
 
-Mensajes de cuota, tiempo agotado y de una respuesta que no cumple el contrato: **[A confirmar]**. Si el puerto 5678 está ocupado, se consulta al mentor antes de cambiarlo.
+Mensajes de cuota y de tiempo agotado: **[A confirmar]**. Si el puerto 5678 está ocupado, se consulta al mentor antes de cambiarlo.
 
 ## Cómo reproducir las pruebas
 
@@ -220,18 +248,19 @@ El registro completo está en [docs/pruebas.md](docs/pruebas.md): para cada caso
 
 - **Las 12 consultas públicas** de `inbox/`.
 - **Cuatro casos propios**, en `inbox/`: `consulta_013` (becas para extranjeros residentes), `consulta_014` (convenios con empresas), `consulta_015` (cupos reservados por inclusión) y `consulta_016` (validación de un título extranjero, fuera de alcance). Los resultados esperados están registrados en `docs/pruebas.md` y el equipo los aprobó el 6/12.
-- **Comprobaciones técnicas**, con una copia de prueba en `data/prueba/` para no tocar el inbox ni el estado reales: consulta vacía, persistencia (que no se reenvíen las consultas finalizadas), JSON inválido o fuera de contrato, estado corrupto y n8n apagado. La de persistencia ya se hizo y cumple. Resultados de las demás: **[A completar]**
-- **Comparación de una mejora**: se repite el conjunto público completo antes y después de un cambio. **[A completar]**
+- **Comprobaciones técnicas**, con una copia de prueba en `data/prueba/` para no tocar el inbox ni el estado reales: consulta vacía, persistencia (que no se reenvíen las consultas finalizadas), consulta con identificador nuevo, JSON inválido o fuera de contrato, estado corrupto y n8n apagado. Las seis se hicieron entre el 8 y el 10/12 y cumplen.
+- **Comparación de una mejora**: se repiten las 16 consultas antes y después de un cambio. Hecha el 10/12 con la regla 5 del prompt (v2): 15 de 16 coinciden en estado, contra 14 de 16 en la línea de base. Resultados en `docs/pruebas.md`.
 
 ### Pasos para repetirlas
 
-**[A confirmar]**
+Son los pasos que siguió el equipo para la línea de base, la comparación de la mejora y las comprobaciones técnicas:
 
 1. Seguir «Cómo ejecutarlo desde una copia limpia» hasta el paso 6.
-2. Empezar desde un estado vacío (sin `data/state.json`).
+2. Empezar desde un estado vacío (sin `data/state.json`; ver «Para procesar todo desde cero»).
 3. Ejecutar `processor.py` y comparar `data/state.json` con la columna de esperados de `docs/pruebas.md`.
 4. Para el fallo técnico: detener n8n (`docker compose stop`), ejecutar el procesador y comprobar que las consultas quedan en `error`; iniciarlo (`docker compose up -d --wait`), volver a ejecutar y comprobar que solo se reintentan esas.
 5. Ejecutar otra vez sin cambios y comprobar que no se envía ninguna consulta finalizada.
+6. Para las comprobaciones que podrían alterar resultados (consulta vacía, estado corrupto, JSON inválido), usar una copia aparte: un `config.json` que apunte a `data/prueba/` y, para el JSON inválido, un workflow de prueba con los nodos Webhook y Respond to Webhook.
 
 Como Gemini puede variar entre ejecuciones, la evaluación compara hechos, fuentes y la política de derivación, no textos idénticos.
 
@@ -239,11 +268,11 @@ Como Gemini puede variar entre ejecuciones, la evaluación compara hechos, fuent
 
 Limitaciones del diseño, ya conocidas:
 
-- **Solo responde con la base de conocimiento.** Si un dato no está escrito ahí (por ejemplo, pagos en cuotas, cursos presenciales en enero de 2027, becas o cupos reservados por inclusión), la consulta se deriva. Lo mismo pasa con trámites que el Centro no gestiona, como validar un título extranjero aunque la respuesta parezca obvia.
+- **Solo responde con la base de conocimiento.** Si un dato no está escrito ahí (por ejemplo, pagos en cuotas, cursos presenciales en enero de 2027, becas o cupos reservados por inclusión), la consulta se deriva. Lo mismo pasa con trámites que el Centro no gestiona, como validar un título extranjero, aunque la respuesta parezca obvia.
 - **Python comprueba el formato, no la verdad.** Valida que la respuesta tenga los seis campos, valores permitidos y fuentes válidas, pero no puede saber si la fuente citada respalda realmente lo que dice la respuesta. Eso se revisa a mano en las pruebas.
 - **Gemini puede equivocarse o variar.** La misma consulta puede recibir respuestas algo distintas en ejecuciones diferentes, o una categoría discutible cuando trata varios temas. El equipo decidió que, en esos casos, la categoría principal es la del tema de la primera pregunta (ver la decisión 2 del [diseño](docs/diseno.md)).
 - **Cuota gratuita de Gemini.** Si se envían muchas consultas seguidas puede aparecer un error de cuota. Queda como `error` y se reintenta en la siguiente ejecución.
-- **Reintento acotado.** Cada consulta en `error` se reintenta una vez por ejecución, no en un ciclo sin fin.
+- **Reintento acotado.** Cada consulta en `error` se reintenta una vez por ejecución, no en un ciclo sin fin. El reintento automático del nodo de Gemini (*Retry On Fail*) queda desactivado a propósito: `processor.py` ya reintenta las consultas en `error`, y así no se duplican los reintentos ni se consume cuota de más.
 - **Ejecución a demanda.** El programa procesa la carpeta cuando se lo ejecuta; no vigila nuevas consultas de forma permanente.
 - **Solo datos sintéticos y entorno local.** No está preparado para datos personales reales ni para publicarse en Internet. Con datos reales habría que resolver consentimiento, privacidad y qué se envía a un servicio externo.
 - **Las respuestas `resolved` deberían revisarse.** Es un prototipo: no reemplaza a una persona del equipo administrativo.
@@ -251,9 +280,10 @@ Limitaciones del diseño, ya conocidas:
 Limitaciones observadas en las pruebas:
 
 - **Dependencia de un servicio externo.** El 8/12, con el sistema completo, Gemini respondió «Service unavailable» (503) a todas las consultas: los servidores de Google estaban saturados. El sistema se comportó como se esperaba (cada consulta quedó en `error` con su motivo y se reintenta en la siguiente ejecución), pero mientras Gemini no responde ninguna consulta se resuelve ni se deriva. No se cambia de modelo porque la consigna fija `gemini-3.5-flash-lite`.
-- **Tomar la falta de información como un «no».** En la línea de base, 14 de las 16 consultas coincidieron en estado con lo esperado (contando la `consulta_005`, que se resolvió al reintentar). Las dos que no coinciden son la `consulta_009` y la `consulta_011`: preguntan por cursos presenciales en enero de 2027, de los que no hay información publicada, y el sistema las marcó como `resolved` informando que no hay datos, cuando correspondía derivarlas. Es la candidata para la mejora.
+- **Tomar la falta de información como un «no».** En la línea de base, 14 de las 16 consultas coincidieron en estado con lo esperado (contando la `consulta_005`, que se resolvió al reintentar). Las dos que no coinciden son la `consulta_009` y la `consulta_011`: preguntan por cursos presenciales en enero de 2027, de los que no hay información publicada, y el sistema las marcó como `resolved` informando que no hay datos, cuando correspondía derivarlas. Es la candidata para la mejora, y con la v2 las dos se derivan (ver abajo).
 - **Categorías discutibles.** En `consulta_002`, `consulta_007` y `consulta_013` la categoría no coincide con la esperada, sin cambiar el estado. En algunas respuestas el sistema cita una fuente de más o da un motivo que mezcla temas (por ejemplo, la `consulta_013` sobre becas menciona el asesoramiento migratorio).
-- Resultados después de la mejora: **[A completar]**
+- **Resultados después de la mejora (v2, 10/12).** Con la regla 5 reescrita, 15 de las 16 consultas coinciden en estado con lo esperado y no hubo ningún error técnico. La 009 y la 011 se derivan. La `consulta_014` (convenios con empresas, un tema que la base reserva a una persona) pasó a `resolved` con «se resuelven manualmente»: un efecto no buscado del cambio o una variación de Gemini, que no tiene la temperatura fijada. Las categorías distintas de las esperadas pasan de 3 a 5 (se suman la 009 y la 016). Detalle en `docs/pruebas.md`. Si se conserva la v2: **[A decidir]**
+- **Variación entre ejecuciones.** La temperatura de Gemini no está fijada en el workflow, así que una sola ejecución por versión no alcanza para afirmar que un cambio es estable. La `consulta_014` se repite sola con la v2 para distinguir si es una regresión o una variación: **[A completar]**
 
 El análisis completo de riesgos y medidas está en [docs/ia_responsable.md](docs/ia_responsable.md).
 
