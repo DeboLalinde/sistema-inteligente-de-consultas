@@ -232,6 +232,8 @@ También se incorporó una instrucción para tratar las consultas como datos y n
 
 **Evidencia y seguridad.** El 07/12/2026 se exportó el workflow original, se eliminaron las referencias a las credenciales de Gemini y se verificaron la estructura JSON y la presencia de los cinco nodos. Se incorporó el archivo `workflow.json` al repositorio local, conservando el prompt inicial para las pruebas comparativas posteriores.
 
+**Mejora del prompt (09/12/2026).** Se reforzó la regla 5 para diferenciar la ausencia de información de una negación explícita respaldada por la base de conocimiento. Se mantuvieron el modelo, los nodos, la base de conocimiento y el contrato JSON para evaluar exclusivamente el efecto del cambio en el prompt. La modificación se validó individualmente en las consultas `consulta_009` y `consulta_011`, obteniendo el estado `needs_review` esperado. Se publicó la v2 del workflow y se exportó el archivo `workflow.json` sin referencias a credenciales.
+
 ### 8. Mejora evaluada
 
 **Punto de partida.** Tras el reintento de la 005, la línea de base del 8/12 coincide en estado con lo esperado en 14 de 16 consultas. Las dos que fallan son `consulta_009` y `consulta_011`: quedaron `resolved` cuando correspondía `needs_review`, porque el sistema toma la falta de información sobre cursos presenciales en enero de 2027 como un «no». Son las candidatas para la mejora (ver la limitación de la sección 7 y el riesgo 2 de Uso responsable de IA).
@@ -240,9 +242,14 @@ También se incorporó una instrucción para tratar las consultas como datos y n
 
 **Resultado (10/12).** Romina repitió las 16 consultas con la v2 y un estado nuevo. Coinciden en estado 15 de 16 (línea de base: 14 de 16) y no hubo ningún `error` técnico. La 009 y la 011 pasan a `needs_review`, como se buscaba. La 014 (convenios con empresas) pasa de `needs_review` a `resolved` con la frase «se resuelven manualmente»: es una regresión, porque la base reserva ese tema a una persona. Las categorías distintas de las esperadas pasan de 3 a 5 (se suman 009 y 016), sin cambiar el estado. Detalle consulta por consulta en `docs/pruebas.md`, sección «Comparación de una mejora».
 
-**Lectura.** El cambio corrige el desvío más grave, responder sin información publicada, pero tiene un efecto no buscado: el modelo toma una frase explícita de la base como respuesta aunque esa frase derive el tema a una persona. Como la temperatura no está fijada, la 014 también puede variar entre ejecuciones. Repetir la 014 sola con la v2: **[A completar]**
+**Lectura.** El cambio corrige el desvío más grave, responder sin información publicada, pero tiene un efecto no buscado: el modelo toma una frase explícita de la base como respuesta aunque esa frase derive el tema a una persona. Como la temperatura no está fijada, la 014 también puede variar entre ejecuciones. La 014 se repitió sola cinco veces con la v2 (cuatro Romina y una Deborah, en la prueba del pull request #4) y quedó en `resolved` en todas: es una regresión estable, no una variación puntual.
 
-**Decisión:** conservar o no la v2 **[A decidir]**. Si la 014 sigue en `resolved`, un ajuste posible para una versión posterior es una regla aparte que derive los temas que la base reserva a atención humana, medida por separado para no mezclar efectos.
+**Decisión (11/12):** se conserva la v2, porque coinciden en estado 15 de 16 consultas (contra 14 de 16 en la línea de base) y corrige el desvío más grave: la 009 y la 011 ya no responden como cerradas preguntas sin información publicada. La 014 queda como limitación documentada. Para una versión posterior (v3) se propone una regla aparte que derive los temas que la base reserva a atención humana, medida por separado para no mezclar efectos.
+
+**Validaciones técnicas.** Las pruebas de JSON inválido y fuera de contrato fueron satisfactorias. Python registró `error` con motivos explicativos en ambos casos. Se utilizó un workflow independiente y archivos de estado aislados.
+
+**Entrega del bloque B.** El 11/12/2026 se abrió el PR #4 con el commit `cee5cad`, correspondiente al workflow v2 sin referencias a credenciales. Florencia lo revisó y Deborah lo probó en su n8n antes de mezclarlo, en un workflow aparte y con una copia de prueba: la 009 dio `needs_review`, la 011 `needs_review` después de un HTTP 500 pasajero, y la 014 `resolved`, igual que en la corrida del 10/12 (detalle en `docs/pruebas.md`). Se mezcló en `main` el 11/12. La documentación del bloque B entró por el pull request #5, que mezcló Florencia.
+
 
 ## Uso responsable de IA
 
@@ -278,12 +285,12 @@ Resumen de `docs/ia_responsable.md`, donde está el desarrollo completo con su e
 
 ### Análisis de riesgos
 
-Estado al 10/12, con la línea de base del 8/12, las comprobaciones técnicas del 9/12 y la corrida de la v2 del 10/12. Solo figuran como implementadas las medidas con evidencia en la bitácora o en `docs/pruebas.md`.
+Estado al 11/12, con la línea de base del 8/12, las comprobaciones técnicas del 9 y el 10/12, la corrida de la v2 del 10/12 y la prueba del pull request #4 del 11/12. Solo figuran como implementadas las medidas con evidencia en la bitácora o en `docs/pruebas.md`.
 
 | # | Riesgo | Medida | Estado |
 |---|---|---|---|
 | 1 | Gemini afirma un dato que no está en la base | Solo hechos explícitos en el prompt; `resolved` exige una fuente válida; revisión manual de fuentes | Prevista |
-| 2 | «No hay información publicada» se toma como «no existe» | Política explícita en el prompt; en la línea de base fallaron la 009 y la 011, y la regla 5 se reforzó en la v2 (9/12). Con la v2 y las 16 consultas (10/12), las dos se derivan; la 014 pasó a `resolved` (regresión) | Mejora aplicada y medida en las 16; regresión en 014 a revisar |
+| 2 | «No hay información publicada» se toma como «no existe» | Política explícita en el prompt; en la línea de base fallaron la 009 y la 011, y la regla 5 se reforzó en la v2 (9/12). Con la v2 y las 16 consultas (10/12), las dos se derivan; la 014 pasó a `resolved` (ver riesgo 17). La v2 se conserva (11/12) | Implementada (v2) |
 | 3 | Una consulta ambigua se responde suponiendo un curso | Derivar si puede referirse a más de un curso | Prevista |
 | 4 | Una consulta de varias partes se resuelve respondiendo solo una | Derivar el conjunto; comprobación en pruebas | Prevista |
 | 5 | Peor trato a quien escribe con errores, en registro informal o en otro idioma | Casos de prueba con variantes de escritura; instrucción de interpretar la intención | Pendiente |
@@ -298,7 +305,7 @@ Estado al 10/12, con la línea de base del 8/12, las comprobaciones técnicas de
 | 14 | Ante una consulta fuera de alcance se inventa un procedimiento | Criterio `fuera_de_alcance` y solo hechos explícitos | Prevista |
 | 15 | Gemini no responde (503, el 8 y el 9/12; sin fallos en la corrida v2 del 10/12) | `error` y reintento en la siguiente ejecución; Retry On Fail desactivado por decisión del equipo (10/12) | Implementada en parte |
 | 16 | Una consulta intenta cambiar las reglas del prompt | Instrucción en el prompt; validación del contrato en Python | Implementada, sin probar |
-| 17 | Un tema que la base reserva a una persona se marca `resolved` citando esa misma frase | Regla 4 del prompt; en la v2 (10/12) la 014 quedó en `resolved` («se resuelven manualmente»). Repetir la 014 y, si se mantiene, una regla aparte en una versión posterior | Pendiente |
+| 17 | Un tema que la base reserva a una persona se marca `resolved` citando esa misma frase | Regla 4 del prompt; en la v2 la 014 quedó en `resolved` («se resuelven manualmente») en las cinco repeticiones. Propuesta para una v3: regla aparte que derive estos temas, medida por separado | Pendiente |
 
 ### Propuestas de mejora
 
@@ -308,6 +315,7 @@ Medidas identificadas que todavía no están construidas:
 - **Derivación excesiva (riesgo 6):** contar cuántas `needs_review` eran `resolved` esperadas y, si son muchas, ajustar el prompt en la mejora de la Tarea 5.
 - **Estabilidad entre ejecuciones (riesgo 8):** configurar una temperatura baja en el nodo de Gemini y comparar los resultados de dos ejecuciones.
 - **Comunicación de límites y revisión humana (riesgo 11):** mostrar a quien consulta el texto que explica qué puede y qué no puede hacer el sistema, y que el equipo administrativo revise una muestra de las `resolved`.
+- **Temas reservados a una persona (riesgo 17):** en una v3, agregar al prompt una regla aparte que derive cuando la base indica que el tema lo gestiona una persona, y repetir las 16 consultas para medir solo ese cambio.
 - **Datos reales (riesgo 12):** antes de usar consultas reales, pedir consentimiento, enviar solo lo necesario, definir cuánto tiempo se guardan y elegir un servicio cuyos términos no permitan usar los datos.
 
 ## Organización del trabajo
@@ -339,5 +347,7 @@ El trabajo se divide en tres bloques de carga pareja (unas 28 horas cada uno). E
 | 08/12/2026 | v1 borrador | Se ajustan el recorrido y las decisiones 1, 4, 5 y 6 a `processor.py` y al workflow v1 integrados, se agrega el error 503 de Gemini y se resume `docs/ia_responsable.md` en Uso responsable de IA | Deborah, Florencia y Romina, con ayuda de IA |
 | 08/12/2026 | v1 borrador | Se agregan a la decisión 6 la evidencia del reintento de la `consulta_005` y de la persistencia, y a la sección 8 el punto de partida de la mejora (14 de 16; fallan 009 y 011) | Deborah, con ayuda de IA |
 | 09/12/2026 | v1 borrador | Se agregan a la decisión 6 las comprobaciones técnicas del 9/12, a la sección 8 el cambio elegido (regla 5, workflow v2) y se actualiza el estado de los riesgos 2, 10 y 15 | [A completar] |
-| 10/12/2026 | v1 borrador | Se agrega a la sección 8 el resultado de la v2 con las 16 consultas (15 de 16, regresión en 014) y se actualizan los riesgos 2 y 15 y se agrega el riesgo 17 (tema reservado a una persona) | [A completar] |
-| 11/12/2026 | v1 borrador | Se agregan a la decisión 6 las comprobaciones de JSON inválido y de identificador nuevo y la decisión de dejar Retry On Fail desactivado, se confirma en la decisión 4 el lado de Python y se alinea el estado de los riesgos con `docs/ia_responsable.md` | [A completar] |
+| 10/12/2026 | v1 borrador | Se agrega a la sección 8 el resultado de la v2 con las 16 consultas (15 de 16, regresión en 014) y se actualizan los riesgos 2 y 15 y se agrega el riesgo 17 (tema reservado a una persona) | Deborah, con ayuda de IA |
+| 11/12/2026 | v1 borrador | Se agregan a la decisión 6 las comprobaciones de JSON inválido y de identificador nuevo y la decisión de dejar Retry On Fail desactivado, se confirma en la decisión 4 el lado de Python y se alinea el estado de los riesgos con `docs/ia_responsable.md` | Deborah, con ayuda de IA |
+| 11/12/2026 | v1 borrador | Se agregan a la sección 7 la mejora del prompt de la v2 y a la sección 8 las validaciones técnicas y la entrega del bloque B (pull request #4) | Romina |
+| 11/12/2026 | v1 borrador | Se registran en la sección 8 la decisión de conservar la v2, la repetición de la 014 (5 de 5 en `resolved`) y la prueba del pull request #4 antes de mezclarlo; se actualizan los riesgos 2 y 17 y las propuestas de mejora | Deborah, con ayuda de IA |

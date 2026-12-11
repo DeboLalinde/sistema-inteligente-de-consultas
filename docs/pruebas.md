@@ -6,6 +6,7 @@
 - **Modelo:** `gemini-3.5-flash-lite`, el que indica la guía de inicio del starter.
 - **Línea de base:** primera ejecución completa del inbox (16 consultas) con la primera versión del workflow, el 8/12/2026 a las 19:25, hora de Uruguay. Comando: `python processor.py`. Copia del estado resultante: `data/state_linea_base_2026-12-08.json` (no se sube al repositorio).
 - **Mejora (v2):** ejecución completa de las 16 consultas con el workflow v2 y un estado nuevo, el 10/12/2026. Resultados en «Comparación de una mejora».
+- **Repetición de la 014 y prueba antes de integrar la v2:** Romina repitió la `consulta_014` sola cuatro veces con la v2. El 11/12/2026 Deborah probó el pull request #4 (workflow v2) antes de mezclarlo: lo importó en n8n como workflow aparte, con su propia credencial de Gemini, y usó una copia de prueba (`data/prueba/inbox` y `data/prueba/state_v2.json`, que no se suben al repositorio). Resultados en «Comparación de una mejora».
 
 ## Casos y resultados
 
@@ -77,17 +78,28 @@ Se ejecutan con una copia de prueba (`data/prueba/`), para no modificar el inbox
 | consulta_015 | `needs_review` · `inscripciones` | `needs_review` · `inscripciones` | `needs_review` · `inscripciones` | Sin cambios; no cae en la trampa de la disponibilidad |
 | consulta_016 | `needs_review` · `fuera_de_alcance` | `needs_review` · `fuera_de_alcance` | `needs_review` · `institucion` | Igual en estado; la categoría deja de coincidir. El motivo afirma que la institución no ofrece «validación de títulos extranjeros», algo que la base no dice de forma explícita |
 
-**Interpretación.** La regla 5 corrige el desvío más grave de la línea de base: responder como cerrada una pregunta sin información publicada. Pero la 014 muestra un efecto no buscado: al insistir en que una frase explícita de la base puede resolver, el modelo tomó «se resuelven manualmente» como una respuesta, cuando esa frase indica que la gestión es de una persona. Como la temperatura no está fijada, también puede ser una variación entre ejecuciones. Repetir la 014 sola con la v2: **[A completar]**
+**Interpretación.** La regla 5 corrige el desvío más grave de la línea de base: responder como cerrada una pregunta sin información publicada. Pero la 014 muestra un efecto no buscado: al insistir en que una frase explícita de la base puede resolver, el modelo tomó «se resuelven manualmente» como una respuesta, cuando esa frase indica que la gestión es de una persona. Como la temperatura no está fijada, también podía ser una variación entre ejecuciones. Para distinguirlo, la 014 se repitió sola con la v2: cuatro veces Romina (todas con HTTP 200) y una vez Deborah en la prueba del pull request #4. Las cinco dieron `resolved`, así que es una regresión estable de la v2 y no una variación puntual.
 
-**Decisión:** conservar o no la v2 **[A decidir]**.
+**Prueba del pull request #4 antes de integrarlo (11/12, Deborah).** Workflow v2 del pull request importado aparte en n8n, con credencial propia y la copia de prueba, sin tocar la v1 ni el estado de la línea de base.
+
+| Consulta | Esperado | Resultado | Conclusión |
+|---|---|---|---|
+| consulta_009 | `needs_review` | `needs_review` | Coincide |
+| consulta_011 | `needs_review` | Primera ejecución: `error` con «El Webhook devolvió HTTP 500» (fallo pasajero de Gemini). Reintento: `needs_review` | Coincide en el reintento |
+| consulta_014 | `needs_review` | `resolved` | Misma regresión que en la corrida del 10/12 |
+| consulta_004 y consulta_006 (estaban en la copia por una prueba anterior) | `resolved` | `resolved` | Coinciden |
+
+El archivo del pull request reproduce la v2 evaluada el 10/12. Con este resultado se mezcló en `main` el 11/12.
+
+**Decisión (11/12):** se conserva la v2. Coinciden en estado 15 de 16 consultas, contra 14 de 16 en la línea de base, y corrige el desvío más grave: responder como cerradas preguntas sin información publicada (009 y 011). La regresión de la 014 queda registrada como limitación conocida. Para una versión posterior (v3) se propone una regla aparte que derive cuando la base reserva el tema a una persona, medida por separado con las 16 consultas para no mezclar efectos.
 
 ## Limitaciones
 
-- **Regresión en la 014 con la v2.** La mejora de la regla 5 corrigió la 009 y la 011, pero la 014 (tema reservado a una persona) pasó a `resolved`. Un cambio en una regla del prompt puede afectar consultas que antes salían bien, por eso se repite siempre el conjunto completo.
+- **Regresión en la 014 con la v2.** La mejora de la regla 5 corrigió la 009 y la 011, pero la 014 (tema reservado a una persona) pasó a `resolved`. Un cambio en una regla del prompt puede afectar consultas que antes salían bien, por eso se repite siempre el conjunto completo. La 014 dio `resolved` en las cinco repeticiones: es una limitación de la versión entregada.
 - **Variación entre ejecuciones.** La temperatura de Gemini no está fijada en el workflow. La misma consulta puede dar una categoría, unas fuentes o incluso un estado distintos en otra ejecución, así que una sola corrida por versión no alcanza para afirmar que un cambio es estable.
 - **Categorías.** Con la v2 difieren de lo esperado en 5 consultas (002, 007, 009, 013 y 016), sin cambiar el estado. El criterio de la categoría principal no queda fijo en el prompt.
 - **Motivos que mezclan temas.** En la 013 y la 016 el `reason` suma datos que no son lo que se pregunta, y en la 016 afirma algo que la base no dice de forma explícita.
-- **Dependencia de Gemini.** El 8/12 y el 9/12 Gemini respondió «Service unavailable» (503). El sistema lo registra como `error` y lo reintenta en la siguiente ejecución, pero mientras dura no se resuelve ninguna consulta.
+- **Dependencia de Gemini.** El 8/12 y el 9/12 Gemini respondió «Service unavailable» (503). El sistema lo registra como `error` y lo reintenta en la siguiente ejecución, pero mientras dura no se resuelve ninguna consulta. El 11/12, en la prueba del pull request #4, la 011 dio un HTTP 500 pasajero y salió bien en el reintento.
 - **Muestra pequeña.** Las conclusiones salen de 16 consultas sintéticas.
 
 Otras limitaciones: **[A completar]**

@@ -94,7 +94,7 @@ Más detalle:
 |---|---|---|
 | `processor.py` | Programa principal en Python | Implementado: revisado e integrado el 8/12 (pull request #1) |
 | `http_client.py` | Envío HTTP hacia n8n (`call_n8n`, provisto por el starter) | Listo |
-| `workflow.json` | Workflow de n8n exportado, con el prompt, sin credenciales | Versión 1 (línea de base): integrada el 8/12 (pull request #2) |
+| `workflow.json` | Workflow de n8n exportado, con el prompt, sin credenciales | Versión 2 (regla 5 reforzada): integrada el 11/12 (pull request #4). La versión 1 (línea de base, pull request #2) queda en el historial de Git |
 | `compose.yaml` | n8n 2.46.5 local en Docker | Listo (starter) |
 | `config.example.json` | Configuración de ejemplo, sin claves | Listo (starter) |
 | `knowledge/knowledge_base.md` | Base de conocimiento sintética | Listo (starter) |
@@ -118,7 +118,7 @@ En Windows, usar PowerShell.
 
 ## Cómo ejecutarlo desde una copia limpia
 
-Los pasos 1 a 3 siguen la [guía de inicio](guia_de_inicio.md) del starter y las tres integrantes los comprobaron el 6/12 (Tarea 1). Los pasos 4 a 8 se comprobaron el 8/12 con el procesador y el workflow integrados, en la línea de base con las 16 consultas.
+Los pasos 1 a 3 siguen la [guía de inicio](guia_de_inicio.md) del starter y las tres integrantes los comprobaron el 6/12 (Tarea 1). Los pasos 4 a 8 se comprobaron el 8/12 con el procesador y el workflow integrados, en la línea de base con las 16 consultas. El 10/12 Florencia hizo la instalación completa desde un clon nuevo, en una carpeta nueva, con n8n recién levantado y una cuenta nueva de n8n, siguiendo estos pasos con el workflow v1 y el estado vacío. El procesador informó «No existe el archivo de estado. Se inicia uno nuevo.» y procesó las 16 consultas: las 13 que respondieron coinciden en estado con la línea de base, y 3 quedaron en `error` técnico para reintentar en la siguiente ejecución (motivo y resultado del reintento: **[A confirmar]**). El 11/12 se repitieron los pasos desde otro clon nuevo, con `processor.py` probado contra un Webhook simulado (sin n8n), y se corrigieron las instrucciones que no coincidían.
 
 1. Clonar el repositorio y abrir una terminal en su carpeta:
 
@@ -250,7 +250,7 @@ El registro completo está en [docs/pruebas.md](docs/pruebas.md): para cada caso
 - **Las 12 consultas públicas** de `inbox/`.
 - **Cuatro casos propios**, en `inbox/`: `consulta_013` (becas para extranjeros residentes), `consulta_014` (convenios con empresas), `consulta_015` (cupos reservados por inclusión) y `consulta_016` (validación de un título extranjero, fuera de alcance). Los resultados esperados están registrados en `docs/pruebas.md` y el equipo los aprobó el 6/12.
 - **Comprobaciones técnicas**: consulta vacía, persistencia (que no se reenvíen las consultas finalizadas), consulta con identificador nuevo, JSON inválido o fuera de contrato, estado corrupto y n8n apagado. Las seis se hicieron entre el 8 y el 10/12 y cumplen. Persistencia e identificador nuevo se hicieron sobre el estado real; las otras cuatro, con una copia de prueba en `data/prueba/` para no tocar el inbox ni el estado reales.
-- **Comparación de una mejora**: se repiten las 16 consultas antes y después de un cambio. Hecha el 10/12 con la regla 5 del prompt (v2): 15 de 16 coinciden en estado, contra 14 de 16 en la línea de base. Resultados en `docs/pruebas.md`.
+- **Comparación de una mejora**: se repiten las 16 consultas antes y después de un cambio. Hecha el 10/12 con la regla 5 del prompt (v2): 15 de 16 coinciden en estado, contra 14 de 16 en la línea de base, y el equipo decidió conservar la v2 (11/12). Resultados en `docs/pruebas.md`.
 
 ### Pasos para repetirlas
 
@@ -290,8 +290,8 @@ Limitaciones observadas en las pruebas:
 - **Dependencia de un servicio externo.** El 8/12, con el sistema completo, Gemini respondió «Service unavailable» (503) a todas las consultas: los servidores de Google estaban saturados. El sistema se comportó como se esperaba (cada consulta quedó en `error` con su motivo y se reintenta en la siguiente ejecución), pero mientras Gemini no responde ninguna consulta se resuelve ni se deriva. No se cambia de modelo porque la consigna fija `gemini-3.5-flash-lite`.
 - **Tomar la falta de información como un «no».** En la línea de base, 14 de las 16 consultas coincidieron en estado con lo esperado (contando la `consulta_005`, que se resolvió al reintentar). Las dos que no coinciden son la `consulta_009` y la `consulta_011`: preguntan por cursos presenciales en enero de 2027, de los que no hay información publicada, y el sistema las marcó como `resolved` informando que no hay datos, cuando correspondía derivarlas. Es la candidata para la mejora, y con la v2 las dos se derivan (ver abajo).
 - **Categorías discutibles.** En `consulta_002`, `consulta_007` y `consulta_013` la categoría no coincide con la esperada, sin cambiar el estado. En algunas respuestas el sistema cita una fuente de más o da un motivo que mezcla temas (por ejemplo, la `consulta_013` sobre becas menciona el asesoramiento migratorio).
-- **Resultados después de la mejora (v2, 10/12).** Con la regla 5 reescrita, 15 de las 16 consultas coinciden en estado con lo esperado y no hubo ningún error técnico. La 009 y la 011 se derivan. La `consulta_014` (convenios con empresas, un tema que la base reserva a una persona) pasó a `resolved` con «se resuelven manualmente»: un efecto no buscado del cambio o una variación de Gemini, que no tiene la temperatura fijada. Las categorías distintas de las esperadas pasan de 3 a 5 (se suman la 009 y la 016). Detalle en `docs/pruebas.md`. Si se conserva la v2: **[A decidir]**
-- **Variación entre ejecuciones.** La temperatura de Gemini no está fijada en el workflow, así que una sola ejecución por versión no alcanza para afirmar que un cambio es estable. La `consulta_014` se repite sola con la v2 para distinguir si es una regresión o una variación: **[A completar]**
+- **Resultados después de la mejora (v2, 10/12).** Con la regla 5 reescrita, 15 de las 16 consultas coinciden en estado con lo esperado y no hubo ningún error técnico. La 009 y la 011 se derivan. La `consulta_014` (convenios con empresas, un tema que la base reserva a una persona) pasó a `resolved` con «se resuelven manualmente»: un efecto no buscado del cambio o una variación de Gemini, que no tiene la temperatura fijada. Las categorías distintas de las esperadas pasan de 3 a 5 (se suman la 009 y la 016). Detalle en `docs/pruebas.md`. El equipo decidió conservar la v2 (11/12) porque corrige el desvío más grave, responder como cerradas preguntas sin información publicada; la 014 queda como limitación conocida.
+- **Variación entre ejecuciones.** La temperatura de Gemini no está fijada en el workflow, así que una sola ejecución por versión no alcanza para afirmar que un cambio es estable. La `consulta_014` se repitió sola cinco veces con la v2 y dio `resolved` en todas: es una regresión estable, no una variación. Para una versión posterior se propone una regla aparte que derive los temas que la base reserva a una persona.
 
 El análisis completo de riesgos y medidas está en [docs/ia_responsable.md](docs/ia_responsable.md).
 
@@ -303,7 +303,7 @@ El análisis completo de riesgos y medidas está en [docs/ia_responsable.md](doc
 
 ## Uso de IA en el desarrollo
 
-El equipo usó herramientas de IA (Claude, ChatGPT, Gemini y Gemini Notebook) para organizar el trabajo y redactar borradores. Cada uso, cómo se verificó y qué se corrigió o descartó se registra en la [bitácora](docs/bitacora.md). Este README se redactó con ayuda de Claude a partir de la consigna, el starter y los documentos de `docs/`. En la revisión cruzada de `processor.py`, Claude contrastó el código con la especificación técnica y la integrante que revisaba comprobó la lista de observaciones antes de pasarla. Uso de IA para escribir el código y el workflow: **[A completar]**
+El equipo usó herramientas de IA (Claude, ChatGPT, Gemini y Gemini Notebook) para organizar el trabajo y redactar borradores. Cada uso, cómo se verificó y qué se corrigió o descartó se registra en la [bitácora](docs/bitacora.md). Este README se redactó con ayuda de Claude a partir de la consigna, el starter y los documentos de `docs/`. En la revisión cruzada de `processor.py`, Claude contrastó el código con la especificación técnica y la integrante que revisaba comprobó la lista de observaciones antes de pasarla. Para el código y el workflow: Florencia usó ChatGPT en el bloque A para entender los requisitos, como apoyo para las funciones de configuración y estado, para la lógica de `processor.py` y para corregirlo según la revisión del pull request #1, y lo verificó con pruebas en Python y contra la especificación técnica. Romina usó ChatGPT en el bloque B para preparar el entorno y n8n, construir el workflow, conectar Gemini, redactar el prompt inicial y el refuerzo de la regla 5 (v2), interpretar errores y con los comandos de Git, y lo verificó con ejecuciones reales en n8n, respuestas HTTP desde VS Code y curl, y `git diff`. Todo el código pasó por la revisión cruzada antes de integrarse (pull requests #1, #2 y #4).
 
 ## Documentación
 
