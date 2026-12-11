@@ -152,7 +152,7 @@ Criterios que se le dan al modelo en el prompt:
 **Decisión.**
 
 - **Identificador de la consulta:** en la versión inicial, el prompt solicita a Gemini conservar exactamente el identificador recibido por el Webhook. Python verifica que coincida con el identificador enviado. La sobrescritura directa del id desde n8n queda pendiente de implementación.
-- n8n interpreta la salida de Gemini mediante JSON.parse y devuelve el objeto JSON. La versión inicial no incluye una limpieza explícita de bloques Markdown ni un tratamiento personalizado de errores de conversión. Si el modelo no devuelve un JSON válido, falla la ejecución del workflow y Python recibe un error HTTP que registra como `error`, sin inventar un resultado. **[A confirmar]** con una prueba.
+- n8n interpreta la salida de Gemini mediante JSON.parse y devuelve el objeto JSON. La versión inicial no incluye una limpieza explícita de bloques Markdown ni un tratamiento personalizado de errores de conversión. Si el modelo no devuelve un JSON válido, falla la ejecución del workflow y Python recibe un error HTTP que registra como `error`, sin inventar un resultado. La comprobación del 10/12 confirmó el lado de Python: una respuesta que no es JSON y otra sin el campo `sources` quedaron en `error` con su motivo (decisión 6).
 - Python valida, en este orden: que sea un objeto con exactamente los seis campos; tipos; `category` y `status` dentro de los valores permitidos; `id` igual al enviado; `sources` como lista sin duplicados y con fuentes válidas; coherencia (`resolved` → `answer` no vacío, `reason` null, al menos una fuente; `needs_review` → `answer` null, `reason` no vacío).
 - Una respuesta que incumple el contrato se guarda como `error` con el motivo concreto (por ejemplo "status=resolved sin fuentes"), no como resultado.
 
@@ -186,7 +186,7 @@ Criterios que se le dan al modelo en el prompt:
 | Configuración ausente o incompleta | Python, al iniciar | Se detiene con un mensaje que indica qué falta |
 | No se puede guardar el estado | Python | Muestra el error y se detiene |
 
-**Reintentos.** Las consultas en `error` se reintentan **una vez por ejecución**, nunca en un ciclo sin fin. No hay tope total: una consulta en `error` se vuelve a enviar cada vez que se ejecuta el programa, hasta que quede `resolved` o `needs_review`. Como el programa se ejecuta a mano, quien lo corre decide cuándo reintentar. Si el bloque B activa Retry On Fail en el nodo de Gemini, n8n reintenta además dentro de la misma ejecución. **[A decidir]** por el bloque B.
+**Reintentos.** Las consultas en `error` se reintentan **una vez por ejecución**, nunca en un ciclo sin fin. No hay tope total: una consulta en `error` se vuelve a enviar cada vez que se ejecuta el programa, hasta que quede `resolved` o `needs_review`. Como el programa se ejecuta a mano, quien lo corre decide cuándo reintentar. Si el bloque B activa Retry On Fail en el nodo de Gemini, n8n reintenta además dentro de la misma ejecución. El 10/12 el equipo decidió dejar Retry On Fail desactivado: `processor.py` ya reintenta las consultas en `error`, así no se duplican los mecanismos de reintento, no se gasta cuota de Gemini de más y no cambian las condiciones con las que se evalúa la v2.
 
 **Evidencia del 8/12.** En la línea de base (19:25) la `consulta_005` quedó en `error` con «El Webhook devolvió HTTP 500», un fallo pasajero, y el programa siguió con las demás. En la segunda ejecución (19:59) fue la única consulta reenviada y pasó a `resolved`: las 15 finalizadas no generaron ninguna ejecución nueva en n8n y solo cambió la 005 en el archivo de estado. Una tercera ejecución mostró «No hay consultas pendientes.». Así quedaron comprobados el reintento de los `error` y la persistencia (detalle en `docs/pruebas.md`).
 
@@ -195,7 +195,8 @@ Criterios que se le dan al modelo en el prompt:
 - **n8n apagado:** con `docker compose stop n8n`, el procesador no se detuvo y dejó las consultas en `error` con el motivo «No se pudo leer la respuesta del Webhook: … WinError 10061 …». Al volver a levantar n8n, las siguientes ejecuciones reintentaron solo las pendientes y la última mostró «No hay consultas pendientes.». Cumple.
 - **Consulta vacía:** un archivo de 0 bytes quedó en `error` con «La consulta está vacía o no es un texto válido.», sin enviarse a n8n, y las demás conservaron su resultado. Cumple.
 - **Estado corrupto:** con `state.json` reemplazado por texto que no es JSON, el programa mostró «Error: el archivo de estado está corrupto.» y no procesó ninguna consulta. `Get-FileHash` dio la misma huella antes y después, así que el archivo no se sobrescribió. Cumple.
-- **JSON inválido o fuera de contrato:** **[A completar]** (bloque B).
+- **JSON inválido o fuera de contrato (10/12, Romina):** con un workflow de prueba aparte que solo tiene Webhook y Respond to Webhook, una respuesta en texto quedó en `error` con «El Webhook devolvió JSON inválido», y un JSON sin `sources` quedó en `error` con «Falta un campo obligatorio: sources». El workflow principal y `processor.py` no se tocaron. Cumple.
+- **Consulta con identificador nuevo (10/12, Florencia):** con `inbox/consulta_017.txt`, el procesador agregó `consulta_017` en `resolved` y las consultas 001 a 016 conservaron sus registros. Cumple.
 
 El 9/12 Gemini volvió a responder «Service unavailable» durante la ejecución completa con la versión v2 del workflow, el mismo fallo pasajero del 8/12.
 
@@ -237,7 +238,11 @@ También se incorporó una instrucción para tratar las consultas como datos y n
 
 **Cambio elegido (9/12, en equipo).** Reescribir la regla 5 del prompt para separar una negación explícita de la base de una ausencia de información, porque corrige los dos desvíos de estado con un solo cambio. Los ajustes de categoría (002, 007 y 013) quedan para después, para no mezclar efectos en la comparación. Romina publicó la versión «v2 - Mejora de la política de derivación» del workflow: probadas una por una, la 009 y la 011 devuelven `needs_review`, como se esperaba. La versión v1 se conserva para comparar.
 
-**[A completar]** en la Tarea 5: el resultado de las 16 consultas con la v2 y el estado vacío, la comparación con la línea de base y si el cambio se conserva. La ejecución completa del 9/12 se cortó por el 503 de Gemini.
+**Resultado (10/12).** Romina repitió las 16 consultas con la v2 y un estado nuevo. Coinciden en estado 15 de 16 (línea de base: 14 de 16) y no hubo ningún `error` técnico. La 009 y la 011 pasan a `needs_review`, como se buscaba. La 014 (convenios con empresas) pasa de `needs_review` a `resolved` con la frase «se resuelven manualmente»: es una regresión, porque la base reserva ese tema a una persona. Las categorías distintas de las esperadas pasan de 3 a 5 (se suman 009 y 016), sin cambiar el estado. Detalle consulta por consulta en `docs/pruebas.md`, sección «Comparación de una mejora».
+
+**Lectura.** El cambio corrige el desvío más grave, responder sin información publicada, pero tiene un efecto no buscado: el modelo toma una frase explícita de la base como respuesta aunque esa frase derive el tema a una persona. Como la temperatura no está fijada, la 014 también puede variar entre ejecuciones. Repetir la 014 sola con la v2: **[A completar]**
+
+**Decisión:** conservar o no la v2 **[A decidir]**. Si la 014 sigue en `resolved`, un ajuste posible para una versión posterior es una regla aparte que derive los temas que la base reserva a atención humana, medida por separado para no mezclar efectos.
 
 ## Uso responsable de IA
 
@@ -273,12 +278,12 @@ Resumen de `docs/ia_responsable.md`, donde está el desarrollo completo con su e
 
 ### Análisis de riesgos
 
-Estado al 9/12, con la línea de base del 8/12 y las comprobaciones técnicas del 9/12. Solo figuran como implementadas las medidas con evidencia en la bitácora o en `docs/pruebas.md`.
+Estado al 10/12, con la línea de base del 8/12, las comprobaciones técnicas del 9/12 y la corrida de la v2 del 10/12. Solo figuran como implementadas las medidas con evidencia en la bitácora o en `docs/pruebas.md`.
 
 | # | Riesgo | Medida | Estado |
 |---|---|---|---|
 | 1 | Gemini afirma un dato que no está en la base | Solo hechos explícitos en el prompt; `resolved` exige una fuente válida; revisión manual de fuentes | Prevista |
-| 2 | «No hay información publicada» se toma como «no existe» | Política explícita en el prompt; en la línea de base fallaron la 009 y la 011, y la regla 5 se reforzó en la v2 (9/12) | Mejora aplicada, validada en 009 y 011 |
+| 2 | «No hay información publicada» se toma como «no existe» | Política explícita en el prompt; en la línea de base fallaron la 009 y la 011, y la regla 5 se reforzó en la v2 (9/12). Con la v2 y las 16 consultas (10/12), las dos se derivan; la 014 pasó a `resolved` (regresión) | Mejora aplicada y medida en las 16; regresión en 014 a revisar |
 | 3 | Una consulta ambigua se responde suponiendo un curso | Derivar si puede referirse a más de un curso | Prevista |
 | 4 | Una consulta de varias partes se resuelve respondiendo solo una | Derivar el conjunto; comprobación en pruebas | Prevista |
 | 5 | Peor trato a quien escribe con errores, en registro informal o en otro idioma | Casos de prueba con variantes de escritura; instrucción de interpretar la intención | Pendiente |
@@ -291,8 +296,9 @@ Estado al 9/12, con la línea de base del 8/12 y las comprobaciones técnicas de
 | 12 | Con datos reales, datos personales (incluidas personas menores de 18) van a un servicio externo | Fuera del prototipo; condiciones para un uso real | Pendiente |
 | 13 | Se niega una beca o un cupo por inclusión porque la base no lo menciona | Política «no publicado ≠ no existe» | Prevista |
 | 14 | Ante una consulta fuera de alcance se inventa un procedimiento | Criterio `fuera_de_alcance` y solo hechos explícitos | Prevista |
-| 15 | Gemini no responde (503, el 8 y el 9/12) | `error` y reintento en la siguiente ejecución; Retry On Fail a decidir por el bloque B | Implementada en parte |
+| 15 | Gemini no responde (503, el 8 y el 9/12; sin fallos en la corrida v2 del 10/12) | `error` y reintento en la siguiente ejecución; Retry On Fail desactivado por decisión del equipo (10/12) | Implementada en parte |
 | 16 | Una consulta intenta cambiar las reglas del prompt | Instrucción en el prompt; validación del contrato en Python | Implementada, sin probar |
+| 17 | Un tema que la base reserva a una persona se marca `resolved` citando esa misma frase | Regla 4 del prompt; en la v2 (10/12) la 014 quedó en `resolved` («se resuelven manualmente»). Repetir la 014 y, si se mantiene, una regla aparte en una versión posterior | Pendiente |
 
 ### Propuestas de mejora
 
@@ -333,3 +339,5 @@ El trabajo se divide en tres bloques de carga pareja (unas 28 horas cada uno). E
 | 08/12/2026 | v1 borrador | Se ajustan el recorrido y las decisiones 1, 4, 5 y 6 a `processor.py` y al workflow v1 integrados, se agrega el error 503 de Gemini y se resume `docs/ia_responsable.md` en Uso responsable de IA | Deborah, Florencia y Romina, con ayuda de IA |
 | 08/12/2026 | v1 borrador | Se agregan a la decisión 6 la evidencia del reintento de la `consulta_005` y de la persistencia, y a la sección 8 el punto de partida de la mejora (14 de 16; fallan 009 y 011) | Deborah, con ayuda de IA |
 | 09/12/2026 | v1 borrador | Se agregan a la decisión 6 las comprobaciones técnicas del 9/12, a la sección 8 el cambio elegido (regla 5, workflow v2) y se actualiza el estado de los riesgos 2, 10 y 15 | [A completar] |
+| 10/12/2026 | v1 borrador | Se agrega a la sección 8 el resultado de la v2 con las 16 consultas (15 de 16, regresión en 014) y se actualizan los riesgos 2 y 15 y se agrega el riesgo 17 (tema reservado a una persona) | [A completar] |
+| 11/12/2026 | v1 borrador | Se agregan a la decisión 6 las comprobaciones de JSON inválido y de identificador nuevo y la decisión de dejar Retry On Fail desactivado, se confirma en la decisión 4 el lado de Python y se alinea el estado de los riesgos con `docs/ia_responsable.md` | [A completar] |
