@@ -202,7 +202,7 @@ El 9/12 Gemini volvió a responder «Service unavailable» durante la ejecución
 
 **Tiempos.** n8n corta cada ejecución a los 60 segundos (`EXECUTIONS_TIMEOUT` en `compose.yaml`) y `call_n8n` espera hasta 90, así que un workflow lento llega a Python como error HTTP y no como espera infinita.
 
-**Cuota y disponibilidad de Gemini.** La capa gratuita tiene límites por minuto. La versión inicial no agrega pausa entre consultas: un error de cuota queda como `error` y se reintenta en la siguiente ejecución. El 8/12 se observó otro caso: Gemini respondió 503 (servicio saturado) y las 16 consultas quedaron en `error` con «El Webhook devolvió HTTP 500», sin que el programa se detuviera (bitácora del 8/12). No se cambia de modelo, porque la consigna fija `gemini-3.5-flash-lite`.
+**Cuota y disponibilidad de Gemini.** La capa gratuita tiene límites por minuto. La versión inicial no agrega pausa entre consultas: un error de cuota queda como `error` y se reintenta en la siguiente ejecución. En las pruebas no apareció ningún error de cuota ni de tiempo agotado. El 8/12 se observó otro caso: Gemini respondió 503 (servicio saturado) y las 16 consultas quedaron en `error` con «El Webhook devolvió HTTP 500», sin que el programa se detuviera (bitácora del 8/12). No se cambia de modelo, porque la consigna fija `gemini-3.5-flash-lite`.
 
 ### 7. Decisiones del workflow y del prompt
 
@@ -351,3 +351,4 @@ El trabajo se divide en tres bloques de carga pareja (unas 28 horas cada uno). E
 | 11/12/2026 | v1 borrador | Se agregan a la decisión 6 las comprobaciones de JSON inválido y de identificador nuevo y la decisión de dejar Retry On Fail desactivado, se confirma en la decisión 4 el lado de Python y se alinea el estado de los riesgos con `docs/ia_responsable.md` | Deborah, con ayuda de IA |
 | 11/12/2026 | v1 borrador | Se agregan a la sección 7 la mejora del prompt de la v2 y a la sección 8 las validaciones técnicas y la entrega del bloque B (pull request #4) | Romina |
 | 11/12/2026 | v1 borrador | Se registran en la sección 8 la decisión de conservar la v2, la repetición de la 014 (5 de 5 en `resolved`) y la prueba del pull request #4 antes de mezclarlo; se actualizan los riesgos 2 y 17 y las propuestas de mejora | Deborah, con ayuda de IA |
+| 11/12/2026 | v1 borrador | Se aclara en la decisión 6 que en las pruebas no apareció ningún error de cuota ni de tiempo agotado | Deborah, con ayuda de IA |
