@@ -246,6 +246,8 @@ También se incorporó una instrucción para tratar las consultas como datos y n
 
 **Decisión (11/12):** se conserva la v2, porque coinciden en estado 15 de 16 consultas (contra 14 de 16 en la línea de base) y corrige el desvío más grave: la 009 y la 011 ya no responden como cerradas preguntas sin información publicada. La 014 queda como limitación documentada. Para una versión posterior (v3) se propone una regla aparte que derive los temas que la base reserva a atención humana, medida por separado para no mezclar efectos.
 
+**Categoría de la 013 (11/12):** se acepta que difiera de la esperada y no se modifica el prompt, porque el estado es correcto en la v1 y en la v2 (`needs_review`, sin responder «no hay becas»), la categoría no cambia lo que recibe la persona porque igual la atiende alguien del equipo, y ajustar el prompt ahora obligaría a repetir las 16 consultas y mezclaría efectos con la v2. Queda como limitación: el prompt no fija un criterio de categoría principal (la 013 pasó de `fuera_de_alcance` en la v1 a `institucion` en la v2) y el `reason` mezcla las becas con el asesoramiento migratorio.
+
 **Validaciones técnicas.** Las pruebas de JSON inválido y fuera de contrato fueron satisfactorias. Python registró `error` con motivos explicativos en ambos casos. Se utilizó un workflow independiente y archivos de estado aislados.
 
 **Entrega del bloque B.** El 11/12/2026 se abrió el PR #4 con el commit `cee5cad`, correspondiente al workflow v2 sin referencias a credenciales. Florencia lo revisó y Deborah lo probó en su n8n antes de mezclarlo, en un workflow aparte y con una copia de prueba: la 009 dio `needs_review`, la 011 `needs_review` después de un HTTP 500 pasajero, y la 014 `resolved`, igual que en la corrida del 10/12 (detalle en `docs/pruebas.md`). Se mezcló en `main` el 11/12. La documentación del bloque B entró por el pull request #5, que mezcló Florencia.
@@ -281,7 +283,7 @@ Resumen de `docs/ia_responsable.md`, donde está el desarrollo completo con su e
 
 - El sistema responde solo con hechos explícitos de la base y deriva lo demás a una persona con un motivo. No decide inscripciones, no gestiona pagos ni convenios y no envía correos.
 - Las consultas ambiguas, con partes sin respuesta, sin información, reservadas a una persona o fuera de alcance se derivan. Las vacías quedan en `error` sin llamar a n8n.
-- Las limitaciones para quien instala el sistema están en el README. El texto para una persona que haga una consulta está propuesto en `docs/ia_responsable.md`. **[A decidir]**
+- Las limitaciones para quien instala el sistema están en el README. El texto para una persona que haga una consulta está en `docs/ia_responsable.md`: se adoptó el 11/12 y, como el prototipo no tiene una pantalla para quien consulta, queda para un uso real.
 
 ### Análisis de riesgos
 
@@ -346,9 +348,11 @@ El trabajo se divide en tres bloques de carga pareja (unas 28 horas cada uno). E
 | 06/12/2026 | v1 borrador | Se cierra en la decisión 2 la categoría de las consultas con varios temas (la de la primera pregunta), aprobada en equipo con los esperados de pruebas | Deborah, Florencia y Romina, con ayuda de IA |
 | 08/12/2026 | v1 borrador | Se ajustan el recorrido y las decisiones 1, 4, 5 y 6 a `processor.py` y al workflow v1 integrados, se agrega el error 503 de Gemini y se resume `docs/ia_responsable.md` en Uso responsable de IA | Deborah, Florencia y Romina, con ayuda de IA |
 | 08/12/2026 | v1 borrador | Se agregan a la decisión 6 la evidencia del reintento de la `consulta_005` y de la persistencia, y a la sección 8 el punto de partida de la mejora (14 de 16; fallan 009 y 011) | Deborah, con ayuda de IA |
-| 09/12/2026 | v1 borrador | Se agregan a la decisión 6 las comprobaciones técnicas del 9/12, a la sección 8 el cambio elegido (regla 5, workflow v2) y se actualiza el estado de los riesgos 2, 10 y 15 | [A completar] |
+| 09/12/2026 | v1 borrador | Se agregan a la decisión 6 las comprobaciones técnicas del 9/12, a la sección 8 el cambio elegido (regla 5, workflow v2) y se actualiza el estado de los riesgos 2, 10 y 15 | Deborah, con ayuda de IA |
 | 10/12/2026 | v1 borrador | Se agrega a la sección 8 el resultado de la v2 con las 16 consultas (15 de 16, regresión en 014) y se actualizan los riesgos 2 y 15 y se agrega el riesgo 17 (tema reservado a una persona) | Deborah, con ayuda de IA |
 | 11/12/2026 | v1 borrador | Se agregan a la decisión 6 las comprobaciones de JSON inválido y de identificador nuevo y la decisión de dejar Retry On Fail desactivado, se confirma en la decisión 4 el lado de Python y se alinea el estado de los riesgos con `docs/ia_responsable.md` | Deborah, con ayuda de IA |
 | 11/12/2026 | v1 borrador | Se agregan a la sección 7 la mejora del prompt de la v2 y a la sección 8 las validaciones técnicas y la entrega del bloque B (pull request #4) | Romina |
 | 11/12/2026 | v1 borrador | Se registran en la sección 8 la decisión de conservar la v2, la repetición de la 014 (5 de 5 en `resolved`) y la prueba del pull request #4 antes de mezclarlo; se actualizan los riesgos 2 y 17 y las propuestas de mejora | Deborah, con ayuda de IA |
 | 11/12/2026 | v1 borrador | Se aclara en la decisión 6 que en las pruebas no apareció ningún error de cuota ni de tiempo agotado | Deborah, con ayuda de IA |
+| 11/12/2026 | v1 borrador | Se registra en la sección 8 la decisión de aceptar la categoría de la 013 sin modificar el prompt | Deborah, con ayuda de IA |
+| 11/12/2026 | v1 borrador | Se registra en Uso responsable de IA la decisión sobre el texto para quien consulta | Deborah, con ayuda de IA |
