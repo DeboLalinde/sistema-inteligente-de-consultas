@@ -102,15 +102,15 @@ Más detalle:
 | `data/` | Archivo de estado local (no se sube al repositorio) | Listo |
 | `docs/diseno.md` | Diseño y decisiones | Borrador |
 | `docs/bitacora.md` | Bitácora del equipo | En curso |
-| `docs/pruebas.md` | Registro de pruebas | Línea de base y prueba de persistencia registradas |
-| `docs/ia_responsable.md` | Uso responsable de IA y análisis de 14 riesgos | Borrador |
+| `docs/pruebas.md` | Registro de pruebas | Línea de base, seis comprobaciones técnicas y comparación de la mejora registradas |
+| `docs/ia_responsable.md` | Uso responsable de IA y análisis de 17 riesgos | Borrador |
 | `presentacion/README.md` | Presentación y guion de la demostración | Borrador |
 | `guia_de_inicio.md`, `especificacion_tecnica.md`, `criterios_evaluacion.md` | Material de referencia del starter | Referencia |
 
 ## Requisitos
 
 - Docker Desktop (o Docker con Compose v2) iniciado.
-- Python 3.11 o posterior. Solo se usa la biblioteca estándar, así que no hay que instalar paquetes. Para comprobar la versión: `python --version` (Windows) o `python3 --version` (Linux, macOS, WSL).
+- Python 3.11 o posterior. Solo se usa la biblioteca estándar, así que no hay que instalar paquetes. Para comprobar la versión: `py --version` (Windows) o `python3 --version` (Linux, macOS, WSL).
 - Una clave gratuita de Gemini API, de [Google AI Studio](https://aistudio.google.com/apikey). Modelo: `gemini-3.5-flash-lite`.
 - Conexión a Internet.
 
@@ -231,8 +231,9 @@ Tampoco conviene renombrar ni mover la carpeta del repositorio: el nombre del vo
 | Síntoma | Qué revisar |
 |---|---|
 | n8n no inicia | Que Docker esté abierto. Ver los mensajes con `docker compose logs --tail 100 n8n` |
-| Las consultas quedan en `error` con «No se pudo leer la respuesta del Webhook» (en Windows, con `WinError 10061`: conexión rechazada) | Que n8n esté iniciado (`docker compose ps`) y el workflow publicado |
-| `error` con «HTTP 404» | Que la URL de `config.json` sea la de producción y coincida con la ruta del Webhook |
+| El programa termina con «Error: no se encontró el archivo de configuración.» | Falta el paso 6 (`config.json`) o la terminal no está en la carpeta principal del repositorio (por ejemplo, está dentro de `inbox/`) |
+| Las consultas quedan en `error` con «No se pudo leer la respuesta del Webhook» (en Windows con `WinError 10061`; en Linux o macOS con `Connection refused`) | Que n8n esté iniciado (`docker compose ps`) y el workflow publicado |
+| `error` con «El Webhook devolvió HTTP 404» | Que el workflow esté publicado y que la URL de `config.json` sea la de producción (`/webhook/consultas`), no la de prueba (`/webhook-test/`) |
 | `error` con «El Webhook devolvió HTTP 500» | Falló algo dentro del workflow. Ver en n8n la pestaña *Executions* qué nodo falló. Si es el nodo de Gemini con «Service unavailable» (503), los servidores de Google están saturados: no es un problema de la clave. Esperar y volver a ejecutar sin borrar `data/state.json`; solo se reintentan las que fallaron. Suele ser pasajero: en la línea de base del 8/12 la `consulta_005` tuvo un HTTP 500 y en la ejecución siguiente quedó `resolved` |
 | `error` por cuota o tiempo agotado | Límites de la capa gratuita de Gemini (la cuota agotada es el código 429; una clave inválida da 400 o 403). Esperar y volver a ejecutar: solo se reintentan las que fallaron |
 | `error` con «El Webhook devolvió JSON inválido» o «Falta un campo obligatorio: …» | La respuesta de n8n no cumple el contrato. Revisar en n8n el nodo Respond to Webhook y la salida de Gemini en *Executions*. La respuesta inválida no se guarda como resultado |
@@ -248,7 +249,7 @@ El registro completo está en [docs/pruebas.md](docs/pruebas.md): para cada caso
 
 - **Las 12 consultas públicas** de `inbox/`.
 - **Cuatro casos propios**, en `inbox/`: `consulta_013` (becas para extranjeros residentes), `consulta_014` (convenios con empresas), `consulta_015` (cupos reservados por inclusión) y `consulta_016` (validación de un título extranjero, fuera de alcance). Los resultados esperados están registrados en `docs/pruebas.md` y el equipo los aprobó el 6/12.
-- **Comprobaciones técnicas**, con una copia de prueba en `data/prueba/` para no tocar el inbox ni el estado reales: consulta vacía, persistencia (que no se reenvíen las consultas finalizadas), consulta con identificador nuevo, JSON inválido o fuera de contrato, estado corrupto y n8n apagado. Las seis se hicieron entre el 8 y el 10/12 y cumplen.
+- **Comprobaciones técnicas**: consulta vacía, persistencia (que no se reenvíen las consultas finalizadas), consulta con identificador nuevo, JSON inválido o fuera de contrato, estado corrupto y n8n apagado. Las seis se hicieron entre el 8 y el 10/12 y cumplen. Persistencia e identificador nuevo se hicieron sobre el estado real; las otras cuatro, con una copia de prueba en `data/prueba/` para no tocar el inbox ni el estado reales.
 - **Comparación de una mejora**: se repiten las 16 consultas antes y después de un cambio. Hecha el 10/12 con la regla 5 del prompt (v2): 15 de 16 coinciden en estado, contra 14 de 16 en la línea de base. Resultados en `docs/pruebas.md`.
 
 ### Pasos para repetirlas
@@ -260,7 +261,14 @@ Son los pasos que siguió el equipo para la línea de base, la comparación de l
 3. Ejecutar `processor.py` y comparar `data/state.json` con la columna de esperados de `docs/pruebas.md`.
 4. Para el fallo técnico: detener n8n (`docker compose stop`), ejecutar el procesador y comprobar que las consultas quedan en `error`; iniciarlo (`docker compose up -d --wait`), volver a ejecutar y comprobar que solo se reintentan esas.
 5. Ejecutar otra vez sin cambios y comprobar que no se envía ninguna consulta finalizada.
-6. Para las comprobaciones que podrían alterar resultados (consulta vacía, estado corrupto, JSON inválido), usar una copia aparte: un `config.json` que apunte a `data/prueba/` y, para el JSON inválido, un workflow de prueba con los nodos Webhook y Respond to Webhook.
+6. Para las comprobaciones que podrían alterar resultados (consulta vacía, estado corrupto, n8n apagado, JSON inválido), usar una copia aparte. Crear `data/prueba/inbox/`, copiar ahí algunas consultas (por ejemplo, la 004 y la 006) y cambiar en `config.json` estas dos líneas, dejando igual la URL:
+
+   ```json
+   "inbox_dir": "data/prueba/inbox",
+   "state_file": "data/prueba/state.json"
+   ```
+
+   Para el JSON inválido se usa además un workflow de prueba aparte, con los nodos Webhook y Respond to Webhook. Al terminar, volver a copiar `config.example.json` en `config.json`.
 
 Como Gemini puede variar entre ejecuciones, la evaluación compara hechos, fuentes y la política de derivación, no textos idénticos.
 
