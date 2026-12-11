@@ -232,6 +232,8 @@ También se incorporó una instrucción para tratar las consultas como datos y n
 
 **Evidencia y seguridad.** El 07/12/2026 se exportó el workflow original, se eliminaron las referencias a las credenciales de Gemini y se verificaron la estructura JSON y la presencia de los cinco nodos. Se incorporó el archivo `workflow.json` al repositorio local, conservando el prompt inicial para las pruebas comparativas posteriores.
 
+**Mejora del prompt (09/12/2026).** Se reforzó la regla 5 para diferenciar la ausencia de información de una negación explícita respaldada por la base de conocimiento. Se mantuvieron el modelo, los nodos, la base de conocimiento y el contrato JSON para evaluar exclusivamente el efecto del cambio en el prompt. La modificación se validó individualmente en las consultas `consulta_009` y `consulta_011`, obteniendo el estado `needs_review` esperado. Se publicó la v2 del workflow y se exportó el archivo `workflow.json` sin referencias a credenciales.
+
 ### 8. Mejora evaluada
 
 **Punto de partida.** Tras el reintento de la 005, la línea de base del 8/12 coincide en estado con lo esperado en 14 de 16 consultas. Las dos que fallan son `consulta_009` y `consulta_011`: quedaron `resolved` cuando correspondía `needs_review`, porque el sistema toma la falta de información sobre cursos presenciales en enero de 2027 como un «no». Son las candidatas para la mejora (ver la limitación de la sección 7 y el riesgo 2 de Uso responsable de IA).
@@ -240,9 +242,14 @@ También se incorporó una instrucción para tratar las consultas como datos y n
 
 **Resultado (10/12).** Romina repitió las 16 consultas con la v2 y un estado nuevo. Coinciden en estado 15 de 16 (línea de base: 14 de 16) y no hubo ningún `error` técnico. La 009 y la 011 pasan a `needs_review`, como se buscaba. La 014 (convenios con empresas) pasa de `needs_review` a `resolved` con la frase «se resuelven manualmente»: es una regresión, porque la base reserva ese tema a una persona. Las categorías distintas de las esperadas pasan de 3 a 5 (se suman 009 y 016), sin cambiar el estado. Detalle consulta por consulta en `docs/pruebas.md`, sección «Comparación de una mejora».
 
-**Lectura.** El cambio corrige el desvío más grave, responder sin información publicada, pero tiene un efecto no buscado: el modelo toma una frase explícita de la base como respuesta aunque esa frase derive el tema a una persona. Como la temperatura no está fijada, la 014 también puede variar entre ejecuciones. Repetir la 014 sola con la v2: **[A completar]**
+**Lectura.** El cambio corrige el desvío más grave, responder sin información publicada, pero tiene un efecto no buscado: el modelo toma una frase explícita de la base como respuesta aunque esa frase derive el tema a una persona. Como la temperatura no está fijada, la 014 también puede variar entre ejecuciones. La consulta 014 se repitió cuatro veces con la v2 y en todas devolvió HTTP 200 y el mismo estado `resolved`. No se pudo determinar con certeza la causa.
 
-**Decisión:** conservar o no la v2 **[A decidir]**. Si la 014 sigue en `resolved`, un ajuste posible para una versión posterior es una regla aparte que derive los temas que la base reserva a atención humana, medida por separado para no mezclar efectos.
+**Decisión:** conservar o no la v2 **[A decidir]**. Dado que la 014 siguió en `resolved` en las cuatro repeticiones, un ajuste posible para una versión posterior es una regla aparte que derive los temas que la base reserva a atención humana, medida por separado para no mezclar efectos.
+
+**Validaciones técnicas.** Las pruebas de JSON inválido y fuera de contrato fueron satisfactorias. Python registró `error` con motivos explicativos en ambos casos. Se utilizó un workflow independiente y archivos de estado aislados.
+
+**Entrega del bloque B.** El 11/12/2026 se abrió el PR #4 con el commit `cee5cad`, correspondiente al workflow v2 sin referencias a credenciales. Pendiente de revisión.
+
 
 ## Uso responsable de IA
 
