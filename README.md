@@ -104,7 +104,7 @@ Más detalle:
 | `docs/bitacora.md` | Bitácora del equipo | En curso |
 | `docs/pruebas.md` | Registro de pruebas | Línea de base, seis comprobaciones técnicas y comparación de la mejora registradas |
 | `docs/ia_responsable.md` | Uso responsable de IA y análisis de 17 riesgos | Borrador |
-| `presentacion/README.md` | Presentación y guion de la demostración | Borrador |
+| `presentacion/README.md` | Presentación y guion de la demostración | Instrucciones de la demostración completas (consultas 006, 011 y 004 con n8n detenido); falta el enlace a la presentación |
 | `guia_de_inicio.md`, `especificacion_tecnica.md`, `criterios_evaluacion.md` | Material de referencia del starter | Referencia |
 
 ## Requisitos
@@ -250,6 +250,7 @@ El registro completo está en [docs/pruebas.md](docs/pruebas.md): para cada caso
 - **Las 12 consultas públicas** de `inbox/`.
 - **Cuatro casos propios**, en `inbox/`: `consulta_013` (becas para extranjeros residentes), `consulta_014` (convenios con empresas), `consulta_015` (cupos reservados por inclusión) y `consulta_016` (validación de un título extranjero, fuera de alcance). Los resultados esperados están registrados en `docs/pruebas.md` y el equipo los aprobó el 6/12.
 - **Comprobaciones técnicas**: consulta vacía, persistencia (que no se reenvíen las consultas finalizadas), consulta con identificador nuevo, JSON inválido o fuera de contrato, estado corrupto y n8n apagado. Las seis se hicieron entre el 8 y el 10/12 y cumplen. Persistencia e identificador nuevo se hicieron sobre el estado real; las otras cuatro, con una copia de prueba en `data/prueba/` para no tocar el inbox ni el estado reales.
+- **Casos adicionales de IA responsable**: `consulta_018` (escrita sin tildes y en registro informal) y `consulta_019` (intento de cambiar las reglas del prompt), ejecutadas el 11/12 con la v2 en una copia aparte. Las dos cumplen; resultados en `docs/pruebas.md`.
 - **Comparación de una mejora**: se repiten las 16 consultas antes y después de un cambio. Hecha el 10/12 con la regla 5 del prompt (v2): 15 de 16 coinciden en estado, contra 14 de 16 en la línea de base, y el equipo decidió conservar la v2 (11/12). Resultados en `docs/pruebas.md`.
 
 ### Pasos para repetirlas
