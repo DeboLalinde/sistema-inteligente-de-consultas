@@ -104,7 +104,7 @@ Más detalle:
 | `docs/bitacora.md` | Bitácora del equipo | En curso |
 | `docs/pruebas.md` | Registro de pruebas | Línea de base, seis comprobaciones técnicas y comparación de la mejora registradas |
 | `docs/ia_responsable.md` | Uso responsable de IA y análisis de 17 riesgos | Borrador |
-| `presentacion/README.md` | Presentación y guion de la demostración | Instrucciones de la demostración completas (consultas 006, 011 y 004 con n8n detenido); falta el enlace a la presentación |
+| `presentacion/README.md` | Presentación y guion de la demostración | Enlace a la presentación e instrucciones de la demostración (consultas 006, 011 y 004 con n8n detenido) |
 | `guia_de_inicio.md`, `especificacion_tecnica.md`, `criterios_evaluacion.md` | Material de referencia del starter | Referencia |
 
 ## Requisitos

@@ -4,7 +4,7 @@
 
 - Enlace a la presentación: https://docs.google.com/presentation/d/1fo1N9TbBsHMKbZtQyZYd8P48kVFK9y1e/edit?usp=sharing
 - Contenido: el problema, el recorrido de una consulta, cómo se organizó el trabajo, el procesador Python, el workflow de n8n con Gemini, la demostración, los resultados de las pruebas, la mejora evaluada (v2), las limitaciones y el uso responsable de IA.
-- Duración prevista: 5 minutos de exposición, con la participación de las tres integrantes.
+- Duración: 8 minutos en total, incluida la demostración en video, con la participación de las tres integrantes.
 
 ## Demostración
 
@@ -15,6 +15,8 @@ La demostración muestra las tres situaciones que pide la consigna en una sola s
 | 1 | Una consulta resuelta con información respaldada | `consulta_006` · ¿Cómo puedo contactar al área administrativa? | `resolved`, categoría `institucion`, fuente `institucion` |
 | 2 | Una consulta derivada a revisión humana | `consulta_011` · ¿Habrá cursos presenciales durante enero de 2027? | `needs_review`, `answer` null y un `reason` que explica que no hay información publicada |
 | 3 | Un fallo técnico y su recuperación | `consulta_004` con n8n detenido; después se vuelve a iniciar n8n | Primero `error` con el motivo de conexión; en la ejecución siguiente, `resolved` |
+
+En la presentación, la demostración se muestra en un video grabado siguiendo estas instrucciones, con el sistema ejecutándose y sus respuestas (enlace al video: **[A completar]**). Con los mismos pasos se puede repetir en vivo si se pide.
 
 Se usa una carpeta aparte (`data/demo/`), para que la demostración empiece desde un estado vacío sin modificar `inbox/` ni `data/state.json`. La carpeta `data/` no se sube al repositorio.
 
