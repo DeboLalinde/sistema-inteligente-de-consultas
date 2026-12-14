@@ -104,7 +104,7 @@ Más detalle:
 | `docs/bitacora.md` | Bitácora del equipo | En curso |
 | `docs/pruebas.md` | Registro de pruebas | Línea de base, seis comprobaciones técnicas y comparación de la mejora registradas |
 | `docs/ia_responsable.md` | Uso responsable de IA y análisis de 17 riesgos | Borrador |
-| `presentacion/README.md` | Presentación y guion de la demostración | Enlace a la presentación e instrucciones de la demostración (consultas 006, 011 y 004 con n8n detenido) |
+| `presentacion/README.md` | Presentación y guion de la demostración | Enlace a la presentación, enlaces a los videos de la demostración e instrucciones para repetirla (consultas 006, 012 y 004 con n8n detenido) |
 | `guia_de_inicio.md`, `especificacion_tecnica.md`, `criterios_evaluacion.md` | Material de referencia del starter | Referencia |
 
 ## Requisitos
@@ -313,4 +313,5 @@ El equipo usó herramientas de IA (Claude, ChatGPT, Gemini y Gemini Notebook) pa
 - [Pruebas](docs/pruebas.md)
 - [Uso responsable de IA](docs/ia_responsable.md)
 - [Presentación y demostración](presentacion/README.md)
+- [Video de la demostración](https://drive.google.com/file/d/10HVmMe1rL3u4_6omHPbJzsxeh7B6EzIT/view?usp=sharing) y [video de la corrida completa de las 16 consultas](https://drive.google.com/file/d/1fNTCrb5g7c23qdYgSmXYTkx1uTV8XgrD/view?usp=sharing) con su [reintento](https://drive.google.com/file/d/1evvxaucZ23B0a714Qg5QZKKLxB1Hykfm/view?usp=sharing)
 - [Guía de inicio](guia_de_inicio.md) y [especificación técnica](especificacion_tecnica.md) del starter
